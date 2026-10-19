@@ -1,0 +1,99 @@
+employee_id,issue_type,detail
+EMP-0389,INCONSISTENT_CATEGORY,work_location 'Delhi NCR' written as 'delhi ncr'
+EMP-0134,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'BENGALURU'
+HIST-1903,INCONSISTENT_CATEGORY,work_location 'Chennai' written as 'Madras'
+HIST-0261,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'Bangalore'
+HIST-1863,INCONSISTENT_CATEGORY,work_location 'Delhi NCR' written as 'Delhi-NCR'
+HIST-0960,INCONSISTENT_CATEGORY,work_location 'Chennai' written as 'chennai'
+HIST-1227,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'Bangalore'
+HIST-0528,INCONSISTENT_CATEGORY,work_location 'Chennai' written as 'chennai'
+EMP-0371,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'BENGALURU'
+EMP-0614,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'Bangalore'
+EMP-0521,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'BENGALURU'
+HIST-0197,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'bengaluru'
+HIST-1862,INCONSISTENT_CATEGORY,work_location 'Bengaluru' written as 'bengaluru'
+EMP-0034,SALARY_TYPO_OUTLIER,annual_fixed_pay is 10x too high; comp_ratio no longer matches
+EMP-0601,SALARY_TYPO_OUTLIER,annual_fixed_pay is 10x too high; comp_ratio no longer matches
+EMP-0433,SALARY_TYPO_OUTLIER,annual_fixed_pay is 10x too high; comp_ratio no longer matches
+HIST-0048,IMPOSSIBLE_VALUE,attendance_rate_3m is above 1.0
+HIST-0851,IMPOSSIBLE_VALUE,attendance_rate_3m is above 1.0
+EMP-0568,NEGATIVE_TENURE,tenure_months is negative (observation date before join date)
+EMP-0248,NEGATIVE_TENURE,tenure_months is negative (observation date before join date)
+EMP-0280,NEGATIVE_TENURE,tenure_months is negative (observation date before join date)
+EMP-0596,NEGATIVE_TENURE,tenure_months is negative (observation date before join date)
+EMP-0325,DUPLICATE_ROW,exact duplicate row appended at end of sheet
+EMP-0238,DUPLICATE_ROW,exact duplicate row appended at end of sheet
+EMP-0483,DUPLICATE_ROW,exact duplicate row appended at end of sheet
+EMP-0060,DUPLICATE_ROW,exact duplicate row appended at end of sheet
+EMP-0237,DUPLICATE_ROW,exact duplicate row appended at end of sheet
+EMP-0570,DUPLICATE_ROW,exact duplicate row appended at end of sheet
+HIST-0618,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1134,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0210,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0415,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0049,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0609,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1483,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+EMP-0611,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0578,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0518,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0312,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1536,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1557,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1004,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0089,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0180,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1292,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+EMP-0423,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1424,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1189,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1899,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1029,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0657,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0704,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+EMP-0410,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1119,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1582,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+EMP-0554,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+EMP-0004,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1661,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0927,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1581,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0975,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1601,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0565,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0792,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0770,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1875,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0417,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1393,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1419,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0516,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0345,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0427,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1560,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0572,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0754,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1462,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0884,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0154,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1698,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1511,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1834,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0731,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-0273,MISSING_VALUE,commute_distance_km blank (random 2.8% of rows)
+HIST-1133,MISSING_VALUE,highest_education blank
+HIST-0903,MISSING_VALUE,highest_education blank
+HIST-0211,MISSING_VALUE,highest_education blank
+HIST-0039,MISSING_VALUE,highest_education blank
+HIST-1220,MISSING_VALUE,highest_education blank
+HIST-1321,MISSING_VALUE,highest_education blank
+HIST-1396,MISSING_VALUE,highest_education blank
+HIST-1315,MISSING_VALUE,highest_education blank
+EMP-0155,MISSING_VALUE,highest_education blank
+HIST-1432,MISSING_VALUE,highest_education blank
+HIST-0364,MISSING_VALUE,highest_education blank
+HIST-1748,MISSING_VALUE,highest_education blank
+HIST-0011,MISSING_VALUE,highest_education blank
+EMP-0546,MISSING_VALUE,highest_education blank
+EMP-0616,MISSING_VALUE,highest_education blank
