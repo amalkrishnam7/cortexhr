@@ -1,0 +1,7 @@
+column,non_missing_rows,missing_rows,leaver_rate_when_present,leaver_rate_when_missing,single_column_in_sample_accuracy,interpretation
+exit_date,349,2040,1.0,0.0,1.0,Investigate availability at prediction time; likely leakage if recorded after departure or derived from the outcome.
+resignation_date,321,2068,1.0,0.0135,0.9883,Investigate availability at prediction time; likely leakage if recorded after departure or derived from the outcome.
+exit_reason,349,2040,1.0,0.0,1.0,Investigate availability at prediction time; likely leakage if recorded after departure or derived from the outcome.
+exit_interview_done,349,2040,1.0,0.0,1.0,Investigate availability at prediction time; likely leakage if recorded after departure or derived from the outcome.
+fnf_settlement_amount,349,2040,1.0,0.0,1.0,Investigate availability at prediction time; likely leakage if recorded after departure or derived from the outcome.
+voluntary_left_within_12m,2389,0,0.1461,,0.9883,Investigate availability at prediction time; likely leakage if recorded after departure or derived from the outcome.

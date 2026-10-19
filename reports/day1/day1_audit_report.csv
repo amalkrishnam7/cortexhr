@@ -1,0 +1,19 @@
+problem,where,affected_rows,what_i_will_do,category
+Negative tenure,tenure_months,4,Investigate affected records and verify source values before correction.,Data quality
+Negative total experience,total_experience_years,10,Check source records and correct only if the intended value is known.,Data quality
+Attendance rate above 100%,attendance_rate_3m,2,Confirm the documented 0-1 scale; investigate values above 1.,Range validation
+Negative work-from-home share,wfh_share_3m,190,Confirm the documented scale and investigate out-of-range values.,Range validation
+Work-from-home share above 100%,wfh_share_3m,23,Confirm the documented scale and investigate out-of-range values.,Range validation
+Missing values in last_engagement_score,last_engagement_score,528,Investigate why values are missing; document an appropriate treatment.,Missingness
+Missing values in last_raise_pct,last_raise_pct,202,Investigate why values are missing; document an appropriate treatment.,Missingness
+Missing values in last_performance_rating,last_performance_rating,182,Investigate why values are missing; document an appropriate treatment.,Missingness
+Missing values in months_since_last_promotion,months_since_last_promotion,1459,Investigate why values are missing; document an appropriate treatment.,Missingness
+Missing values in commute_distance_km,commute_distance_km,55,Investigate why values are missing; document an appropriate treatment.,Missingness
+Missing values in highest_education,highest_education,15,Investigate why values are missing; document an appropriate treatment.,Missingness
+Potential target leakage: exit_date,exit_date,349,Review availability at prediction time; exclude if post-outcome or outcome-derived.,Leakage risk
+Potential target leakage: resignation_date,resignation_date,321,Review availability at prediction time; exclude if post-outcome or outcome-derived.,Leakage risk
+Potential target leakage: exit_reason,exit_reason,349,Review availability at prediction time; exclude if post-outcome or outcome-derived.,Leakage risk
+Potential target leakage: exit_interview_done,exit_interview_done,349,Review availability at prediction time; exclude if post-outcome or outcome-derived.,Leakage risk
+Potential target leakage: fnf_settlement_amount,fnf_settlement_amount,349,Review availability at prediction time; exclude if post-outcome or outcome-derived.,Leakage risk
+Potential target leakage: voluntary_left_within_12m,voluntary_left_within_12m,2389,Review availability at prediction time; exclude if post-outcome or outcome-derived.,Leakage risk
+Imbalanced target classes,left_within_12m,2389,"Report the majority-class baseline and evaluate recall, precision and F1, not accuracy alone.",Target distribution

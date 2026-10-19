@@ -1,0 +1,17 @@
+problem,column,affected_rows,action
+Missing values,resignation_date,2068,Investigate the reason for missingness and document treatment.
+Missing values,exit_date,2040,Investigate the reason for missingness and document treatment.
+Missing values,exit_reason,2040,Investigate the reason for missingness and document treatment.
+Missing values,fnf_settlement_amount,2040,Investigate the reason for missingness and document treatment.
+Missing values,exit_interview_done,2040,Investigate the reason for missingness and document treatment.
+Missing values,months_since_last_promotion,1459,Investigate the reason for missingness and document treatment.
+Missing values,last_engagement_score,528,Investigate the reason for missingness and document treatment.
+Missing values,last_raise_pct,202,Investigate the reason for missingness and document treatment.
+Missing values,last_performance_rating,182,Investigate the reason for missingness and document treatment.
+Missing values,commute_distance_km,55,Investigate the reason for missingness and document treatment.
+Missing values,highest_education,15,Investigate the reason for missingness and document treatment.
+Negative tenure,tenure_months,4,Verify the source and column definition before correcting values.
+Negative total experience,total_experience_years,10,Verify the source and column definition before correcting values.
+Attendance above 100%,attendance_rate_3m,2,Verify the source and column definition before correcting values.
+Negative WFH share,wfh_share_3m,190,Verify the source and column definition before correcting values.
+WFH share above 100%,wfh_share_3m,23,Verify the source and column definition before correcting values.
