@@ -1,0 +1,4 @@
+check,passed,details
+Three-row transformation,True,3 rows transformed
+All transformed values finite,True,True
+Training-only pipeline fitting,True,Pipeline fitted on X_train only
