@@ -1,0 +1,3 @@
+detector,flagged,real_anomalies,caught,precision,recall
+Isolation Forest + rules,223,150,88.0,0.39461883408071746,0.5866666666666667
+Provided baseline,221,150,,0.403,0.593
