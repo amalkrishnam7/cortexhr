@@ -1,0 +1,2 @@
+task,features,precision,recall,flagged,injected
+"Payroll anomalies (Isolation Forest on ratios, 2.5% contamination)","gross_vs_fixed, ded_ratio, net_ratio, overtime_hours_paid, dup_flag, net_pay",0.217,0.4,184,100

@@ -1,0 +1,3 @@
+detector,precision,recall,flagged,injected
+model_flag,0.09954751131221719,0.22,221,100
+anomaly_flag,0.1640625,0.42,256,100
