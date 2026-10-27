@@ -126,7 +126,8 @@ may not always be detected by a model trained on ratios.
 Every rule-only flag should be reviewed before it is classified
 as a confirmed payroll error.
 
-## 7. Which Error Type Is Hardest to Catch, and Why Would a Person Find It Easy?
+## 7. Which Error Type Is Hardest to Catch, and Why Would a
+Person Find It Easy?
 
 ROLE_MISMATCH and STALE_SALARY were the hardest error types
 for this detector. The combined detector caught none of the
@@ -158,8 +159,32 @@ not only unusual numerical ratios. Adding role-based salary
 checks and comparisons with approved salary history could
 improve detection.
 
+## 8. Limitations and Improvements
 
-## 8. Conclusion
+- Review potential duplicate payments against payroll rules.
+- Add role- and job-level salary validation.
+- Compare current fixed salary with approved salary history.
+- Improve detection of missed deductions and decimal errors
+  using explicit business rules and expected-value checks.
+- Review false positives before taking payroll action.
+- Evaluate against confirmed clean and anomalous records where
+  available.
+
+## 9. Evidence Saved
+
+The Task 6 evidence folder contains the following outputs:
+
+- `payroll_anomaly_flags.csv`
+- `payroll_overall_metrics.csv`
+- `payroll_per_type_metrics.csv`
+- `payroll_rule_only_examples.csv`
+- `payroll_baseline_comparison.csv`
+- `task6_findings.md`
+
+The baseline comparison file should be created separately if
+it has not already been saved.
+
+## 10. Conclusion
 
 A combined payroll anomaly detector was built using six ratio
 features, an Isolation Forest model, and two rule-based checks.
