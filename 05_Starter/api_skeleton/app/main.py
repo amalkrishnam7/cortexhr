@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 import math
+import re
 import sys
 
 import joblib
@@ -108,6 +109,14 @@ async def lifespan(app: FastAPI):
     app.state.attendance_artifact = joblib.load(attendance_path)
     app.state.payroll_artifact = joblib.load(payroll_path)
 
+# Load the Task 9 chatbot model.
+    chatbot_path = MODEL_DIR / "chatbot_intent.joblib"
+
+    if not chatbot_path.exists():
+        raise RuntimeError(f"Missing model file: {chatbot_path}")
+
+    app.state.chatbot_artifact = joblib.load(chatbot_path)
+
     yield
 
 
@@ -208,6 +217,214 @@ def anomaly_payroll_batch(batch: PayrollBatchIn):
         "results": results,
     }
 
+# ---------- Task 9: Chatbot helpers ----------
+
+CHAT_FALLBACK = (
+    "I'm not confident enough to answer that safely. "
+    "Please rephrase your question or contact HR for assistance."
+)
+
+# These intents can be answered using the approved FAQ dataset.
+# Personal account information is deliberately excluded.
+SAFE_FAQ_CATEGORIES = {
+    "hr_policy_leave": ["Leave"],
+    "holiday_list": ["Policy"],
+    "working_hours": ["Working time"],
+    "notice_period_policy": ["Exit"],
+    "probation_policy": ["Policy"],
+    "wfh_policy": ["Policy"],
+    "reimbursement_policy": ["Expenses"],
+    "insurance_benefits": ["Benefits"],
+    "pf_info": ["Statutory"],
+    "tax_declaration": ["Statutory"],
+    "who_to_contact": ["Contacts"],
+}
+
+DIRECT_REPLIES = {
+    "greet": "Hello! How can I help you with your HR question today?",
+    "thanks": "You're welcome! Let me know if you need help with another HR question.",
+    "goodbye": "Goodbye! Have a nice day.",
+    "help": (
+        "I can help with supported HR policies, working hours, benefits, "
+        "and other general HR questions."
+    ),
+    "out_of_scope": (
+        "I can help with supported HR topics. Please contact HR for "
+        "requests outside my supported services."
+    ),
+    "chitchat": (
+        "I'm here to help with HR-related questions. What would you like to know?"
+    ),
+}
+
+
+def clean_chat_text(value: str) -> str:
+    """Normalize whitespace and letter case before prediction."""
+    return re.sub(r"\s+", " ", value.strip().lower())
+
+
+def retrieve_faq_answer(message: str, faq_records: list, categories: list):
+    """Find a sufficiently similar approved FAQ in an allowed category."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    candidates = [
+        faq for faq in faq_records
+        if faq.get("category") in categories
+        and faq.get("question")
+        and faq.get("answer")
+    ]
+
+    if not candidates:
+        return None
+
+    questions = [faq["question"] for faq in candidates]
+
+    vectorizer = TfidfVectorizer(
+        lowercase=True,
+        strip_accents="unicode",
+        ngram_range=(1, 2),
+    )
+
+    try:
+        matrix = vectorizer.fit_transform(questions + [message])
+    except ValueError:
+        return None
+
+    similarities = cosine_similarity(
+        matrix[-1],
+        matrix[:-1],
+    )[0]
+
+    best_index = int(similarities.argmax())
+    best_score = float(similarities[best_index])
+
+    # Do not return an FAQ unless the question is a reasonable match.
+    if best_score < 0.15:
+        return None
+
+    return candidates[best_index]["answer"]
+
+
+def handle_chat_message(message: str, artifact: dict):
+    """Classify a message and return a safe reply."""
+    cleaned = clean_chat_text(message)
+
+    if not cleaned:
+        return {
+            "intent": "fallback",
+            "reply": CHAT_FALLBACK,
+            "slots": {},
+        }
+
+    # Handle exact greetings before ML confidence checking.
+    if cleaned in {"hello", "hi", "hey", "hello there", "hi there"}:
+        return {
+            "intent": "greet",
+            "reply": DIRECT_REPLIES["greet"],
+            "slots": {"confidence": 1.0},
+        }
+
+    if cleaned in {"thanks", "thank you", "thanks a lot"}:
+        return {
+            "intent": "thanks",
+            "reply": DIRECT_REPLIES["thanks"],
+            "slots": {"confidence": 1.0},
+        }
+
+    if cleaned in {"bye", "goodbye", "see you"}:
+        return {
+            "intent": "goodbye",
+            "reply": DIRECT_REPLIES["goodbye"],
+            "slots": {"confidence": 1.0},
+        }
+
+    model = artifact["model"]
+    threshold = float(artifact.get("confidence_threshold", 0.55))
+
+    probabilities = model.predict_proba([cleaned])[0]
+    classes = model.named_steps["classifier"].classes_
+
+    best_index = int(probabilities.argmax())
+    intent = str(classes[best_index])
+    confidence = float(probabilities[best_index])
+
+    # Low-confidence predictions should never be treated as reliable.
+    faq_intents = set(SAFE_FAQ_CATEGORIES)
+
+    effective_threshold = threshold
+
+    if intent in faq_intents:
+        effective_threshold = 0.50
+
+    if confidence < effective_threshold:
+        return {
+            "intent": "fallback",
+            "reply": CHAT_FALLBACK,
+            "slots": {"confidence": round(confidence, 4)},
+        }
+
+    # Handle simple conversational intents directly.
+    if intent in DIRECT_REPLIES:
+        return {
+            "intent": intent,
+            "reply": DIRECT_REPLIES[intent],
+            "slots": {"confidence": round(confidence, 4)},
+        }
+
+    # Personal or service-dependent requests must not receive guessed answers.
+    restricted_intents = {
+        "leave_balance",
+        "leave_request_status",
+        "attendance_summary",
+        "attrition_risk_query",
+        "headcount_forecast",
+        "my_department",
+        "my_manager",
+        "payroll_flags",
+        "payslip_date",
+        "payslip_status",
+        "salary_band_query",
+        "salary_of_other",
+        "team_members",
+        "unusual_attendance",
+        "resume_score_request",
+    }
+
+    if intent in restricted_intents:
+        return {
+            "intent": intent,
+            "reply": (
+                "This request may require employee-specific information or an "
+                "authorized HR service. Please use the approved HR system or "
+                "contact HR. I won't guess personal or confidential details."
+            ),
+            "slots": {"confidence": round(confidence, 4)},
+        }
+
+    # Answer general policy questions only from an approved FAQ match.
+    categories = SAFE_FAQ_CATEGORIES.get(intent, [])
+
+    if categories:
+        answer = retrieve_faq_answer(
+            cleaned,
+            artifact.get("faq_records", []),
+            categories,
+        )
+
+        if answer:
+            return {
+                "intent": intent,
+                "reply": answer,
+                "slots": {"confidence": round(confidence, 4)},
+            }
+
+    # Includes intents with no implemented service or suitable FAQ match.
+    return {
+        "intent": intent,
+        "reply": CHAT_FALLBACK,
+        "slots": {"confidence": round(confidence, 4)},
+    }
 
 # ---------- Existing future-task endpoints ----------
 
@@ -221,7 +438,13 @@ def attrition(employee_id: str):
 
 @app.post("/v1/chat", response_model=ChatOut)
 def chat(msg: ChatIn):
-    raise HTTPException(
-        status_code=501,
-        detail="CX-10: classify intent, fill slots, call the mock services",
+    result = handle_chat_message(
+        msg.message,
+        app.state.chatbot_artifact,
+    )
+
+    return ChatOut(
+        intent=result["intent"],
+        reply=result["reply"],
+        slots=result["slots"],
     )

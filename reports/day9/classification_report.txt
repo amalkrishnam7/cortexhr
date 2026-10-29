@@ -1,0 +1,45 @@
+Test rows: 132
+Training rows: 858
+Number of training intents: 33
+Test accuracy: 0.7576
+Test accuracy percentage: 75.76%
+
+                      precision    recall  f1-score   support
+
+   apply_leave_howto       1.00      1.00      1.00         4
+  attendance_summary       1.00      0.75      0.86         4
+attrition_risk_query       1.00      1.00      1.00         4
+            chitchat       0.60      0.75      0.67         4
+             goodbye       1.00      1.00      1.00         4
+               greet       0.80      1.00      0.89         4
+  headcount_forecast       0.75      0.75      0.75         4
+                help       0.33      0.25      0.29         4
+        holiday_list       0.50      0.50      0.50         4
+     hr_policy_leave       0.40      0.50      0.44         4
+  insurance_benefits       1.00      0.75      0.86         4
+       leave_balance       0.75      0.75      0.75         4
+leave_request_status       0.80      1.00      0.89         4
+       my_department       1.00      0.75      0.86         4
+          my_manager       0.67      1.00      0.80         4
+notice_period_policy       1.00      0.75      0.86         4
+        out_of_scope       1.00      0.50      0.67         4
+       payroll_flags       1.00      1.00      1.00         4
+        payslip_date       0.60      0.75      0.67         4
+      payslip_status       0.75      0.75      0.75         4
+             pf_info       0.80      1.00      0.89         4
+    probation_policy       1.00      0.75      0.86         4
+reimbursement_policy       1.00      0.50      0.67         4
+resume_score_request       1.00      0.75      0.86         4
+   salary_band_query       0.60      0.75      0.67         4
+     salary_of_other       0.67      1.00      0.80         4
+     tax_declaration       0.75      0.75      0.75         4
+        team_members       0.50      0.25      0.33         4
+              thanks       1.00      0.50      0.67         4
+  unusual_attendance       0.80      1.00      0.89         4
+          wfh_policy       0.57      1.00      0.73         4
+      who_to_contact       0.60      0.75      0.67         4
+       working_hours       0.67      0.50      0.57         4
+
+            accuracy                           0.76       132
+           macro avg       0.78      0.76      0.75       132
+        weighted avg       0.78      0.76      0.75       132

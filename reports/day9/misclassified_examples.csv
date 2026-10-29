@@ -1,0 +1,33 @@
+text,expected_intent,predicted_intent
+appreciate it,thanks,who_to_contact
+cheers,thanks,greet
+what are the rules on taking leave,hr_policy_leave,working_hours
+can unused leave be carried over,hr_policy_leave,leave_balance
+when do we start work,working_hours,hr_policy_leave
+do we have fixed hours,working_hours,headcount_forecast
+which days is the office closed,holiday_list,wfh_policy
+do we get Holi off,holiday_list,hr_policy_leave
+when do we get paid,payslip_date,hr_policy_leave
+how to get my travel money back,reimbursement_policy,payslip_status
+what can be reimbursed,reimbursement_policy,help
+who do I ask for benefits help,who_to_contact,help
+how many days notice do I need to serve,notice_period_policy,wfh_policy
+when do I become permanent,probation_policy,payslip_date
+is my spouse covered,insurance_benefits,leave_request_status
+how is tds decided on my pay,tax_declaration,pf_info
+how much EL is left for me,leave_balance,salary_of_other
+is salary slip of this month out,payslip_status,payslip_date
+my team name,my_department,team_members
+who works under me,team_members,my_manager
+list of my reportees,team_members,holiday_list
+who are my teammates,team_members,chitchat
+attendance details,attendance_summary,unusual_attendance
+how much to offer a Account Executive,salary_band_query,tax_declaration
+expected hiring need,headcount_forecast,wfh_policy
+evaluate this cv for Accountant,resume_score_request,salary_band_query
+will it rain tomorrow,out_of_scope,who_to_contact
+who is leading the ipl,out_of_scope,my_manager
+what should I call you,chitchat,salary_band_query
+what can this bot do,help,chitchat
+list your features,help,holiday_list
+show commands,help,salary_of_other

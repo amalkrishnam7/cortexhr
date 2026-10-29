@@ -108,3 +108,72 @@ def test_batch_limit_returns_422(client):
         json=payload,
     )
     assert response.status_code == 422
+
+# ---------- Task 9: Chatbot API tests ----------
+
+def test_chat_greeting(client):
+    response = client.post(
+        "/v1/chat",
+        json={
+            "message": "Hello",
+            "session_id": "test-greeting",
+            "user_role": "EMPLOYEE",
+        },
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["intent"] == "greet"
+    assert "Hello!" in result["reply"]
+
+
+def test_chat_working_hours_faq(client):
+    response = client.post(
+        "/v1/chat",
+        json={
+            "message": "What are the office working hours?",
+            "session_id": "test-working-hours",
+            "user_role": "EMPLOYEE",
+        },
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["intent"] == "working_hours"
+    assert "Monday to Friday" in result["reply"]
+    assert "11:00 to 16:00" in result["reply"]
+
+
+def test_chat_unrelated_question_uses_fallback(client):
+    response = client.post(
+        "/v1/chat",
+        json={
+            "message": (
+                "Tell me something completely unrelated to HR "
+                "about an unknown topic"
+            ),
+            "session_id": "test-fallback",
+            "user_role": "EMPLOYEE",
+        },
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["intent"] == "fallback"
+    assert "contact HR" in result["reply"]
+
+
+def test_chat_empty_message_uses_fallback(client):
+    response = client.post(
+        "/v1/chat",
+        json={
+            "message": "",
+            "session_id": "test-empty",
+            "user_role": "EMPLOYEE",
+        },
+    )
+
+    # The endpoint currently handles empty strings in application code,
+    # so it may return a fallback rather than HTTP 422.
+    assert response.status_code == 200
+    assert response.json()["intent"] == "fallback"

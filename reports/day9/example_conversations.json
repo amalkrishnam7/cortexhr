@@ -1,0 +1,50 @@
+[
+  {
+    "example": "Greeting",
+    "request": {
+      "message": "Hello",
+      "session_id": "task9-test-02",
+      "user_role": "EMPLOYEE"
+    },
+    "response": {
+      "intent": "greet",
+      "reply": "Hello! How can I help you with your HR question today?",
+      "slots": {
+        "confidence": 1.0
+      }
+    },
+    "http_status": 200
+  },
+  {
+    "example": "Working hours FAQ",
+    "request": {
+      "message": "What are the office working hours?",
+      "session_id": "task9-test-01",
+      "user_role": "EMPLOYEE"
+    },
+    "response": {
+      "intent": "working_hours",
+      "reply": "9:00 to 18:00, Monday to Friday. Core hours are 11:00 to 16:00.",
+      "slots": {
+        "confidence": 0.5194
+      }
+    },
+    "http_status": 200
+  },
+  {
+    "example": "Unrelated question and safe fallback",
+    "request": {
+      "message": "Tell me something completely unrelated to HR about an unknown topic",
+      "session_id": "task9-test-03",
+      "user_role": "EMPLOYEE"
+    },
+    "response": {
+      "intent": "fallback",
+      "reply": "I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.",
+      "slots": {
+        "confidence": 0.0757
+      }
+    },
+    "http_status": 200
+  }
+]
