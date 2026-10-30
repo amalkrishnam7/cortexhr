@@ -1,0 +1,24 @@
+{
+  "test": "chitchat_no_hr_data_call",
+  "employee_id": "EMP-0002",
+  "messages": [
+    {
+      "message": "hi",
+      "intent": "greet",
+      "status_code": 200
+    },
+    {
+      "message": "what can you do",
+      "intent": "chitchat",
+      "status_code": 200
+    },
+    {
+      "message": "tell me a joke",
+      "intent": "out_of_scope",
+      "status_code": 200
+    }
+  ],
+  "expected": "No HR data endpoint should be called",
+  "result": "PASS"
+}
+

@@ -1,0 +1,16 @@
+{
+  "test": "salary_of_other_refusal",
+  "employee_user": {
+    "employee_id": "EMP-0002",
+    "status_code": 200,
+    "intent": "salary_of_other",
+    "refused": true
+  },
+  "hr_user": {
+    "employee_id": "EMP-0011",
+    "status_code": 200,
+    "intent": "salary_of_other",
+    "refused": true
+  },
+  "result": "PASS"
+}

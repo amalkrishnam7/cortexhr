@@ -1,0 +1,10 @@
+{
+  "test": "duplicate_employee_name",
+  "employee_id": "EMP-0011",
+  "employee_name": "Kiran Pandey",
+  "matches_found": 2,
+  "status_code": 200,
+  "clarification_requested": true,
+  "employee_selected_automatically": false,
+  "result": "PASS"
+}

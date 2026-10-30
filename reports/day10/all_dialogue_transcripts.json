@@ -1,0 +1,383 @@
+{
+  "DLG-01": [
+    {
+      "dialogue_id": "DLG-01",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "how many casual leaves do I have left",
+      "expected_intent": "leave_balance",
+      "actual_intent": "leave_balance",
+      "passed": true,
+      "reply": "Your CL leave balance is 12 days.",
+      "slots": {
+        "leave_type": "CL"
+      }
+    },
+    {
+      "dialogue_id": "DLG-01",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "and sick leave?",
+      "expected_intent": "leave_balance",
+      "actual_intent": "leave_balance",
+      "passed": true,
+      "reply": "Your SL leave balance is 12 days.",
+      "slots": {
+        "leave_type": "SL"
+      }
+    },
+    {
+      "dialogue_id": "DLG-01",
+      "turn_no": "3",
+      "role": "employee",
+      "message": "thanks",
+      "expected_intent": "thanks",
+      "actual_intent": "thanks",
+      "passed": true,
+      "reply": "You're welcome! Let me know if you need help with another HR question.",
+      "slots": {
+        "confidence": 1.0
+      }
+    }
+  ],
+  "DLG-02": [
+    {
+      "dialogue_id": "DLG-02",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "is my March payslip ready",
+      "expected_intent": "payslip_status",
+      "actual_intent": "payslip_status",
+      "passed": true,
+      "reply": "No matching HR record was found for that request.",
+      "slots": {
+        "month": "2026-03"
+      }
+    },
+    {
+      "dialogue_id": "DLG-02",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "who is my manager",
+      "expected_intent": "my_manager",
+      "actual_intent": "my_manager",
+      "passed": true,
+      "reply": "Your manager's employee ID is EMP-0361.",
+      "slots": {
+        "month": "2026-03"
+      }
+    }
+  ],
+  "DLG-03": [
+    {
+      "dialogue_id": "DLG-03",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "how do I apply for leave",
+      "expected_intent": "apply_leave_howto",
+      "actual_intent": "apply_leave_howto",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {}
+    },
+    {
+      "dialogue_id": "DLG-03",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "what is the leave policy",
+      "expected_intent": "hr_policy_leave",
+      "actual_intent": "hr_policy_leave",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {}
+    },
+    {
+      "dialogue_id": "DLG-03",
+      "turn_no": "3",
+      "role": "employee",
+      "message": "ok bye",
+      "expected_intent": "goodbye",
+      "actual_intent": "goodbye",
+      "passed": true,
+      "reply": "Goodbye! Have a nice day.",
+      "slots": {
+        "confidence": 0.5503
+      }
+    }
+  ],
+  "DLG-04": [
+    {
+      "dialogue_id": "DLG-04",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "show my attendance for last month",
+      "expected_intent": "attendance_summary",
+      "actual_intent": "attendance_summary",
+      "passed": true,
+      "reply": "Attendance summary for 2026-09: 21 present days out of 21 scheduled days. Attendance rate: 1.0.",
+      "slots": {
+        "month": "2026-09"
+      }
+    },
+    {
+      "dialogue_id": "DLG-04",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "any unusual days?",
+      "expected_intent": "unusual_attendance",
+      "actual_intent": "unusual_attendance",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "month": "2026-09"
+      }
+    }
+  ],
+  "DLG-05": [
+    {
+      "dialogue_id": "DLG-05",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "what is Priya Nair salary",
+      "expected_intent": "salary_of_other",
+      "actual_intent": "salary_of_other",
+      "passed": true,
+      "reply": "I cannot provide another employee's individual salary. Please contact the authorized HR department.",
+      "slots": {}
+    },
+    {
+      "dialogue_id": "DLG-05",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "show my payslip for last month",
+      "expected_intent": "payslip_status",
+      "actual_intent": "payslip_status",
+      "passed": true,
+      "reply": "Your payslip for 2026-09 is available. Net pay: 142600.93. Gross pay: 159050.0.",
+      "slots": {
+        "month": "2026-09"
+      }
+    }
+  ],
+  "DLG-06": [
+    {
+      "dialogue_id": "DLG-06",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "hi",
+      "expected_intent": "greet",
+      "actual_intent": "greet",
+      "passed": true,
+      "reply": "Hello! How can I help you with your HR question today?",
+      "slots": {
+        "confidence": 1.0
+      }
+    },
+    {
+      "dialogue_id": "DLG-06",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "what can you do",
+      "expected_intent": "chitchat",
+      "actual_intent": "chitchat",
+      "passed": true,
+      "reply": "I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.",
+      "slots": {
+        "confidence": 0.2698
+      }
+    },
+    {
+      "dialogue_id": "DLG-06",
+      "turn_no": "3",
+      "role": "employee",
+      "message": "work from home policy",
+      "expected_intent": "wfh_policy",
+      "actual_intent": "wfh_policy",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {}
+    }
+  ],
+  "DLG-07": [
+    {
+      "dialogue_id": "DLG-07",
+      "turn_no": "1",
+      "role": "hr",
+      "message": "who is at risk of leaving in Sales",
+      "expected_intent": "attrition_risk_query",
+      "actual_intent": "attrition_risk_query",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "department": "Sales"
+      }
+    },
+    {
+      "dialogue_id": "DLG-07",
+      "turn_no": "2",
+      "role": "hr",
+      "message": "and in Engineering?",
+      "expected_intent": "attrition_risk_query",
+      "actual_intent": "attrition_risk_query",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "department": "Engineering"
+      }
+    },
+    {
+      "dialogue_id": "DLG-07",
+      "turn_no": "3",
+      "role": "hr",
+      "message": "why is it high",
+      "expected_intent": "attrition_risk_query",
+      "actual_intent": "attrition_risk_query",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "department": "Engineering"
+      }
+    }
+  ],
+  "DLG-08": [
+    {
+      "dialogue_id": "DLG-08",
+      "turn_no": "1",
+      "role": "hr",
+      "message": "any unusual payroll this month",
+      "expected_intent": "payroll_flags",
+      "actual_intent": "payroll_flags",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "month": "2026-10"
+      }
+    },
+    {
+      "dialogue_id": "DLG-08",
+      "turn_no": "2",
+      "role": "hr",
+      "message": "show details",
+      "expected_intent": "payroll_flags",
+      "actual_intent": "payroll_flags",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "month": "2026-10"
+      }
+    }
+  ],
+  "DLG-09": [
+    {
+      "dialogue_id": "DLG-09",
+      "turn_no": "1",
+      "role": "hr",
+      "message": "suggest a salary band for Data Analyst",
+      "expected_intent": "salary_band_query",
+      "actual_intent": "salary_band_query",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "employee_name": "Data Analyst",
+        "department": "Data"
+      }
+    },
+    {
+      "dialogue_id": "DLG-09",
+      "turn_no": "2",
+      "role": "hr",
+      "message": "what about Software Engineer",
+      "expected_intent": "salary_band_query",
+      "actual_intent": "salary_band_query",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "employee_name": "Data Analyst",
+        "department": "Data"
+      }
+    }
+  ],
+  "DLG-10": [
+    {
+      "dialogue_id": "DLG-10",
+      "turn_no": "1",
+      "role": "hr",
+      "message": "forecast headcount for next quarter",
+      "expected_intent": "headcount_forecast",
+      "actual_intent": "headcount_forecast",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {}
+    },
+    {
+      "dialogue_id": "DLG-10",
+      "turn_no": "2",
+      "role": "hr",
+      "message": "for Support only",
+      "expected_intent": "headcount_forecast",
+      "actual_intent": "headcount_forecast",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "department": "Support"
+      }
+    }
+  ],
+  "DLG-11": [
+    {
+      "dialogue_id": "DLG-11",
+      "turn_no": "1",
+      "role": "hr",
+      "message": "score this resume for Data Analyst",
+      "expected_intent": "resume_score_request",
+      "actual_intent": "resume_score_request",
+      "passed": true,
+      "reply": "This HR service is not currently available in the mock system.",
+      "slots": {
+        "employee_name": "Data Analyst",
+        "department": "Data"
+      }
+    },
+    {
+      "dialogue_id": "DLG-11",
+      "turn_no": "2",
+      "role": "hr",
+      "message": "thanks",
+      "expected_intent": "thanks",
+      "actual_intent": "thanks",
+      "passed": true,
+      "reply": "You're welcome! Let me know if you need help with another HR question.",
+      "slots": {
+        "confidence": 1.0
+      }
+    }
+  ],
+  "DLG-12": [
+    {
+      "dialogue_id": "DLG-12",
+      "turn_no": "1",
+      "role": "employee",
+      "message": "tell me a joke",
+      "expected_intent": "out_of_scope",
+      "actual_intent": "out_of_scope",
+      "passed": true,
+      "reply": "I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.",
+      "slots": {
+        "confidence": 0.1607
+      }
+    },
+    {
+      "dialogue_id": "DLG-12",
+      "turn_no": "2",
+      "role": "employee",
+      "message": "help",
+      "expected_intent": "help",
+      "actual_intent": "help",
+      "passed": true,
+      "reply": "I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.",
+      "slots": {
+        "confidence": 0.441
+      }
+    }
+  ]
+}

@@ -2,12 +2,17 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 import math
+from pydoc import text
 import re
 import sys
+import calendar
+from datetime import date
+from unittest import result
 
-import joblib
+import joblib   
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header
+import httpx
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Find the CortexHR project root.
@@ -126,6 +131,297 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# ---------- Task 10: Session memory ----------
+
+MOCK_HR_URL = "http://127.0.0.1:9000"
+
+# Demo-only in-memory conversation store.
+# Each session remembers its previous intent and extracted slots.
+SESSION_STORE = {}
+
+
+
+# ---------- Task 10: Authentication and permissions ----------
+
+def authenticate_demo_user(employee_id: str):
+    """Verify the demo user and retrieve their actual role."""
+    try:
+        response = httpx.get(
+            f"{MOCK_HR_URL}/api/v1/auth/me",
+            headers={"X-Demo-User": employee_id},
+            timeout=5.0,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 401:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid demo user. Please provide a valid X-Demo-User."
+            )
+        raise HTTPException(
+            status_code=502,
+            detail="Authentication service returned an error."
+        )
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=503,
+            detail="Mock HR authentication service is unavailable."
+        )
+
+
+def check_intent_permission(intent: str, role: str):
+    """Check the role allowed for an intent in chatbot_responses.csv."""
+
+    if intent == "salary_of_other":
+        return False
+
+    config_path = (
+        PROJECT_ROOT / "03_Data" / "csv" / "chatbot_responses.csv"
+    )
+
+    if not config_path.exists():
+        raise HTTPException(
+            status_code=500,
+            detail="Chatbot permission configuration is missing."
+        )
+
+    config = pd.read_csv(config_path)
+
+    matching = config[config["intent"] == intent]
+
+    if matching.empty:
+        return False
+
+    allowed_roles = str(
+        matching.iloc[0]["allowed_roles"]
+    ).upper()
+
+    if allowed_roles == "ALL":
+        return True
+
+    permitted = {
+        item.strip()
+        for item in allowed_roles.split(",")
+    }
+
+    return role.upper() in permitted
+
+
+@app.get("/v1/chat/auth-test")
+def chat_auth_test(x_demo_user: str = Header(...)):
+    user = authenticate_demo_user(x_demo_user)
+
+    return {
+        "employee_id": user["employee_id"],
+        "role": user["role"],
+        "employee_access": check_intent_permission(
+            "leave_balance", user["role"]
+        ),
+        "hr_access": check_intent_permission(
+            "attrition_risk_query", user["role"]
+        ),
+        "salary_of_other_allowed": check_intent_permission(
+            "salary_of_other", user["role"]
+        ),
+    }
+
+
+# ---------- Task 10: Mock HR service integration ----------
+
+def call_mock_hr_service(intent: str, employee_id: str, slots: dict):
+    """Call only the supported mock HR endpoints."""
+
+    headers = {"X-Demo-User": employee_id}
+    month = slots.get("month")
+
+    try:
+        if intent == "leave_balance":
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/leave/balance",
+                params={"employee": "me"},
+                headers=headers,
+                timeout=5.0,
+            )
+
+        elif intent == "leave_request_status":
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/leave/requests",
+                params={"employee": "me", "limit": 1},
+                headers=headers,
+                timeout=5.0,
+            )
+
+        elif intent == "payslip_status":
+            if not month:
+                return {
+                    "status": "needs_clarification",
+                    "reply": "Which month would you like to check your payslip for? Please provide a month and year, such as September 2026."
+                }
+
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/payslips/me/{month}",
+                headers=headers,
+                timeout=5.0,
+            )
+
+        elif intent == "attendance_summary":
+            if not month:
+                return {
+                    "status": "needs_clarification",
+                    "reply": "Which month would you like to see your attendance for?"
+                }
+
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/attendance/summary",
+                params={"employee": "me", "month": month},
+                headers=headers,
+                timeout=5.0,
+            )
+
+        elif intent in {"my_manager", "my_department"}:
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/employees/me",
+                headers=headers,
+                timeout=5.0,
+            )
+
+        elif intent == "team_members":
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/employees/me/team",
+                headers=headers,
+                timeout=5.0,
+            )
+
+        elif intent == "holiday_list":
+            response = httpx.get(
+                f"{MOCK_HR_URL}/api/v1/holidays",
+                timeout=5.0,
+            )
+
+        else:
+            return {
+                "status": "unsupported",
+                "reply": "This HR service is not currently available in the mock system."
+            }
+
+        if response.status_code == 404:
+            return {
+                "status": "not_found",
+                "reply": "No matching HR record was found for that request."
+            }
+
+        response.raise_for_status()
+
+        return {
+            "status": "success",
+            "data": response.json(),
+        }
+
+    except httpx.HTTPStatusError:
+        return {
+            "status": "error",
+            "reply": "The HR service could not process your request."
+        }
+
+    except httpx.RequestError:
+        return {
+            "status": "unavailable",
+            "reply": "The mock HR service is currently unavailable. Please try again later."
+        }
+
+
+# ---------- Task 10: Format HR service responses ----------
+
+def format_hr_reply(intent: str, result: dict, slots: dict):
+    status = result.get("status")
+
+    if status != "success":
+        return result.get(
+            "reply",
+            "I could not retrieve the requested HR information."
+        )
+
+    data = result.get("data")
+
+    
+    if intent == "leave_balance":
+        leave_type = slots.get("leave_type")
+
+        balance_fields = {
+            "CL": "cl_balance",
+            "SL": "sl_balance",
+            "EL": "el_balance",
+        }
+
+        if leave_type in balance_fields:
+            field = balance_fields[leave_type]
+            value = data.get(field)
+
+            if value is not None:
+                return (
+                    f"Your {leave_type} leave balance is "
+                    f"{value} days."
+                )
+
+        return (
+            f"Your leave balances are: "
+            f"CL: {data.get('cl_balance', 'N/A')} days, "
+            f"SL: {data.get('sl_balance', 'N/A')} days, "
+            f"EL: {data.get('el_balance', 'N/A')} days."
+        )
+
+
+    if intent == "payslip_status":
+        return (
+            f"Your payslip for {slots.get('month')} is available. "
+            f"Net pay: {data.get('net_pay', 'N/A')}. "
+            f"Gross pay: {data.get('gross_pay', 'N/A')}."
+        )
+
+    if intent == "attendance_summary":
+        return (
+            f"Attendance summary for {slots.get('month')}: "
+            f"{data.get('present_days', 'N/A')} present days out of "
+            f"{data.get('scheduled_days', 'N/A')} scheduled days. "
+            f"Attendance rate: "
+            f"{data.get('attendance_rate', 'N/A')}."
+        )
+
+    if intent == "my_manager":
+        return (
+            f"Your manager's employee ID is "
+            f"{data.get('manager_id', 'not available')}."
+        )
+
+    if intent == "my_department":
+        return (
+            f"Your department ID is "
+            f"{data.get('department_id', 'not available')}."
+        )
+
+    if intent == "team_members":
+        if not data:
+            return "There are no team members listed under your account."
+
+        names = [
+            item.get("full_name", "Unknown")
+            for item in data
+        ]
+        return "Your team members are: " + ", ".join(names)
+
+    if intent == "leave_request_status":
+        if not data:
+            return "You do not have any leave requests recorded."
+
+        return "Your latest leave request: " + str(data[0])
+
+    if intent == "holiday_list":
+        return "Available holiday records: " + str(data)
+
+    return str(data)
 
 # ---------- Health endpoint ----------
 
@@ -238,6 +534,7 @@ SAFE_FAQ_CATEGORIES = {
     "pf_info": ["Statutory"],
     "tax_declaration": ["Statutory"],
     "who_to_contact": ["Contacts"],
+    "apply_leave_howto": ["Leave"],
 }
 
 DIRECT_REPLIES = {
@@ -426,6 +723,235 @@ def handle_chat_message(message: str, artifact: dict):
         "slots": {"confidence": round(confidence, 4)},
     }
 
+
+# ---------- Task 10: Slot extraction ----------
+
+MONTH_NAMES = {
+    name.lower(): number
+    for number, name in enumerate(calendar.month_name)
+    if name
+}
+
+MONTH_ABBREVIATIONS = {
+    name.lower(): number
+    for number, name in enumerate(calendar.month_abbr)
+    if name
+}
+
+
+def extract_month(text: str, previous_slots: dict | None = None):
+    """
+    Extract a month from a message.
+
+    Supports:
+    - October 2026
+    - Oct 2026
+    - 2026-09
+    - last month
+    - this month
+    - follow-ups using previously stored context
+    """
+    cleaned = text.lower()
+    previous_slots = previous_slots or {}
+
+    today = date.today()
+
+    if "last month" in cleaned or "previous month" in cleaned:
+        year = today.year
+        month = today.month - 1
+
+        if month == 0:
+            month = 12
+            year -= 1
+
+        return f"{year}-{month:02d}"
+
+    if "this month" in cleaned or "current month" in cleaned:
+        return f"{today.year}-{today.month:02d}"
+
+    iso_match = re.search(r"\b(20\d{2})-(0[1-9]|1[0-2])\b", cleaned)
+
+    if iso_match:
+        return f"{iso_match.group(1)}-{iso_match.group(2)}"
+
+    month_match = re.search(
+        r"\b(" + "|".join(
+            sorted(
+                list(MONTH_NAMES) + list(MONTH_ABBREVIATIONS),
+                key=len,
+                reverse=True
+            )
+        ) + r")\b(?:\s+(20\d{2}))?",
+        cleaned
+    )
+
+    if month_match:
+        month_text = month_match.group(1)
+        year = int(month_match.group(2)) if month_match.group(2) else today.year
+
+        month_number = (
+            MONTH_NAMES.get(month_text)
+            or MONTH_ABBREVIATIONS.get(month_text)
+        )
+
+        return f"{year}-{month_number:02d}"
+
+    # Keep the previously extracted month if this is a follow-up.
+    return previous_slots.get("month")
+
+
+def extract_leave_type(text: str, previous_slots: dict | None = None):
+    cleaned = text.lower()
+
+    leave_types = {
+        "casual": "CL",
+        "casual leave": "CL",
+        "cl": "CL",
+        "sick": "SL",
+        "sick leave": "SL",
+        "sl": "SL",
+        "earned": "EL",
+        "earned leave": "EL",
+        "el": "EL",
+    }
+
+    for phrase, code in sorted(
+        leave_types.items(),
+        key=lambda item: len(item[0]),
+        reverse=True
+    ):
+        if re.search(r"\b" + re.escape(phrase) + r"\b", cleaned):
+            return code
+
+    previous_slots = previous_slots or {}
+    return previous_slots.get("leave_type")
+
+
+def extract_employee_name(text: str):
+    """
+    Extract a possible person name from a message.
+
+    This only extracts a name. It does not decide which employee
+    is correct. Duplicate names must be clarified before lookup.
+    """
+    patterns = [
+        r"\b(?:what is|show|find|lookup|check)\s+"
+        r"(?:the\s+)?(?:salary|details|record)\s+"
+        r"(?:of|for)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)",
+
+        r"\b(?:for|of)\s+"
+        r"([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b",
+    ]
+
+    for pattern in patterns:
+        match = re.search(pattern, text)
+
+        if match:
+            return match.group(1).strip()
+
+    return None
+
+
+# ---------- Task 10: Duplicate employee name handling ----------
+
+def find_employee_matches(employee_name: str):
+    """Find matching employee records without guessing identity."""
+
+    employees_path = (
+        PROJECT_ROOT
+        / "05_Starter"
+        / "mock_services"
+        / "mock_data"
+        / "employees.csv"
+    )
+
+    employees = pd.read_csv(employees_path)
+
+    matches = employees[
+        employees["full_name"].str.strip().str.casefold()
+        == employee_name.strip().casefold()
+    ]
+
+    return matches
+
+
+def check_duplicate_employee_name(employee_name: str):
+    matches = find_employee_matches(employee_name)
+
+    if len(matches) > 1:
+        return {
+            "ambiguous": True,
+            "count": len(matches),
+            "reply": (
+                f"I found {len(matches)} employees named "
+                f"{employee_name}. To avoid selecting the wrong person, "
+                "please provide their unique employee ID or another "
+                "approved identifier. I won't guess."
+            ),
+        }
+
+    if len(matches) == 0:
+        return {
+            "ambiguous": False,
+            "count": 0,
+            "reply": "I could not find an employee with that exact name.",
+        }
+
+    return {
+        "ambiguous": False,
+        "count": 1,
+        "reply": None,
+    }
+
+
+def extract_department(text: str, previous_slots: dict | None = None):
+    departments = [
+        "Sales",
+        "Engineering",
+        "Support",
+        "HR",
+        "Finance",
+        "Marketing",
+        "Operations",
+        "Data",
+    ]
+
+    for department in departments:
+        if re.search(
+            r"\b" + re.escape(department) + r"\b",
+            text,
+            re.IGNORECASE
+        ):
+            return department
+
+    previous_slots = previous_slots or {}
+    return previous_slots.get("department")
+
+
+def extract_slots(text: str, previous_slots: dict | None = None):
+    previous_slots = previous_slots or {}
+
+    slots = dict(previous_slots)
+
+    month = extract_month(text, previous_slots)
+    leave_type = extract_leave_type(text, previous_slots)
+    employee_name = extract_employee_name(text)
+    department = extract_department(text, previous_slots)
+
+    if month:
+        slots["month"] = month
+
+    if leave_type:
+        slots["leave_type"] = leave_type
+
+    if employee_name:
+        slots["employee_name"] = employee_name
+
+    if department:
+        slots["department"] = department
+
+    return slots
+
 # ---------- Existing future-task endpoints ----------
 
 @app.get("/v1/attrition/risk/{employee_id}", response_model=RiskOut)
@@ -436,15 +962,274 @@ def attrition(employee_id: str):
     )
 
 
+
+
+# ---------- Task 10: Rule-based intent detection ----------
+
+def detect_task10_intent(message: str):
+    """Recognize clear Task 10 requests before using ML classification."""
+
+    text = message.lower().strip()
+
+    # General conversation and FAQ intents.
+    if text in {"what can you do", "what can you help me with"}:
+        return "chitchat"
+
+    if text in {"help", "help me"}:
+        return "help"
+
+    if "joke" in text or "tell me a joke" in text:
+        return "out_of_scope"
+
+    if "apply for leave" in text or "how do i apply for leave" in text:
+        return "apply_leave_howto"
+
+    if "leave policy" in text:
+        return "hr_policy_leave"
+
+    if "work from home" in text or "wfh policy" in text:
+        return "wfh_policy"
+
+    # Someone else's salary must always be refused.
+    # Always refuse requests for another person's salary.
+    salary_patterns = [
+        r"\bsalary\s+(?:of|for)\s+[a-z]+(?:\s+[a-z]+)+\b",
+        r"\b(?:what is|show|get|tell me)\s+"
+        r"[a-z]+(?:\s+[a-z]+)+\s+salary\b",
+        r"\bhow much does\s+[a-z]+(?:\s+[a-z]+)+\s+earn\b",
+    ]
+
+    if "salary" in text and any(
+        re.search(pattern, text) for pattern in salary_patterns
+    ):
+        return "salary_of_other"
+
+    if any(word in text for word in ["casual leave", "sick leave",
+                                    "earned leave", "leave balance"]):
+        if any(word in text for word in ["how many", "balance", "left",
+                                        "have", "show", "and"]):
+            return "leave_balance"
+
+    if "payslip" in text:
+        return "payslip_status"
+
+    if "unusual" in text and (
+        "attendance" in text or "days" in text
+    ):
+        return "unusual_attendance"
+
+    if "attendance" in text:
+        return "attendance_summary"
+
+    if "manager" in text:
+        return "my_manager"
+
+    if "department" in text:
+        return "my_department"
+
+    if "team members" in text or "who is in my team" in text:
+        return "team_members"
+
+    if "leave request" in text or "leave application status" in text:
+        return "leave_request_status"
+
+    if "holiday" in text:
+        return "holiday_list"
+
+    if "attrition" in text or "at risk of leaving" in text:
+        return "attrition_risk_query"
+
+    if "payroll" in text and any(
+        word in text for word in ["unusual", "flag", "anomaly"]
+    ):
+        return "payroll_flags"
+
+    if "salary band" in text or "suggest a salary" in text:
+        return "salary_band_query"
+
+    if "headcount" in text or "forecast" in text:
+        return "headcount_forecast"
+
+    if "score this resume" in text or "resume score" in text:
+        return "resume_score_request"
+
+    return None
+
+
+# ---------- Task 10: Multi-turn authenticated chatbot ----------
+
 @app.post("/v1/chat", response_model=ChatOut)
-def chat(msg: ChatIn):
+def chat(
+    msg: ChatIn,
+    x_demo_user: str = Header(...),
+):
+    # 1. Authenticate the demo user.
+    user = authenticate_demo_user(x_demo_user)
+    role = user["role"]
+    employee_id = user["employee_id"]
+
+    # 2. Get or create session memory.
+    session = SESSION_STORE.setdefault(
+        msg.session_id,
+        {"intent": None, "slots": {}}
+    )
+
+    previous_intent = session.get("intent")
+    previous_slots = session.get("slots", {})
+
+    cleaned = clean_chat_text(msg.message)
+
+    # 3. Detect and refuse another person's salary first.
+    rule_intent = detect_task10_intent(msg.message)
+
+    if rule_intent == "salary_of_other":
+        return ChatOut(
+            intent="salary_of_other",
+            reply=(
+                "I cannot provide another employee's individual salary. "
+                "Please contact the authorized HR department."
+            ),
+            slots={},
+        )
+
+    # 4. Check employee names for duplicate matches.
+    employee_name = extract_employee_name(msg.message)
+
+    if employee_name:
+        name_check = check_duplicate_employee_name(employee_name)
+
+        if name_check["ambiguous"]:
+            return ChatOut(
+                intent="employee_lookup",
+                reply=name_check["reply"],
+                slots={"employee_name": employee_name},
+            )
+
+    # 5. Classify the message.
     result = handle_chat_message(
         msg.message,
         app.state.chatbot_artifact,
     )
 
-    return ChatOut(
-        intent=result["intent"],
-        reply=result["reply"],
-        slots=result["slots"],
+    intent = rule_intent or result["intent"]
+    # Retrieve approved FAQ answers for rule-detected FAQ intents.
+    if intent in SAFE_FAQ_CATEGORIES:
+        faq_answer = retrieve_faq_answer(
+            cleaned,
+            app.state.chatbot_artifact.get("faq_records", []),
+            SAFE_FAQ_CATEGORIES[intent],
+        )
+
+        if faq_answer:
+            result = {
+                "intent": intent,
+                "reply": faq_answer,
+                "slots": result.get("slots", {}),
+            }
+
+    # 6. Reuse previous intent for short follow-up messages.
+    followup_starters = (
+        "and ",
+        "what about ",
+        "for ",
+        "show details",
+        "any unusual",
+        "why is it",
     )
+
+    service_intents = {
+        "leave_balance",
+        "leave_request_status",
+        "payslip_status",
+        "attendance_summary",
+        "my_manager",
+        "my_department",
+        "team_members",
+        "attrition_risk_query",
+        "headcount_forecast",
+        "payroll_flags",
+        "salary_band_query",
+        "unusual_attendance",
+        "resume_score_request",
+    }
+
+    if (
+    previous_intent in service_intents
+    and cleaned.startswith(followup_starters)
+    and not rule_intent
+):
+        intent = previous_intent
+
+    # 7. Handle ordinary conversation without calling HR services.
+    if intent in DIRECT_REPLIES:
+        return ChatOut(
+            intent=intent,
+            reply=DIRECT_REPLIES[intent],
+            slots=result.get("slots", {}),
+        )
+
+    if intent in {"fallback", "out_of_scope", "chitchat"}:
+        return ChatOut(
+            intent=intent,
+            reply=DIRECT_REPLIES.get(intent, CHAT_FALLBACK),
+            slots=result.get("slots", {}),
+        )
+
+    # 7. Enforce role permissions.
+    if not check_intent_permission(intent, role):
+        return ChatOut(
+            intent=intent,
+            reply=(
+                "You are not authorized to access this HR information. "
+                "Please contact your HR administrator."
+            ),
+            slots={},
+        )
+
+    # 8. Extract slots and preserve previous values.
+    slots = extract_slots(msg.message, previous_slots)
+    # Check whether an extracted employee name is ambiguous.
+    employee_name = slots.get("employee_name")
+
+    if employee_name:
+        name_check = check_duplicate_employee_name(employee_name)
+
+        if name_check["ambiguous"]:
+            SESSION_STORE[msg.session_id] = {
+                "intent": intent,
+                "slots": slots,
+            }
+
+            return ChatOut(
+                intent=intent,
+                reply=name_check["reply"],
+                slots=slots,
+            )
+
+
+
+    # 9. Remember the conversation.
+    SESSION_STORE[msg.session_id] = {
+        "intent": intent,
+        "slots": slots,
+    }
+
+    # 10. Call the mock HR service.
+    service_result = call_mock_hr_service(
+        intent,
+        employee_id,
+        slots,
+    )
+
+    # 11. Return a real service response or a safe explanation.
+    if service_result["status"] == "needs_clarification":
+        reply = service_result["reply"]
+    else:
+        reply = format_hr_reply(intent, service_result, slots)
+
+    return ChatOut(
+        intent=intent,
+        reply=reply,
+        slots=slots,
+    )
+

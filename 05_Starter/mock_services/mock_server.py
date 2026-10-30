@@ -11,6 +11,14 @@ def me(x_demo_user: str | None):
     r = usr[usr.employee_id == x_demo_user]
     if not x_demo_user or r.empty: raise HTTPException(401, "Send header X-Demo-User with a valid employee_id")
     return x_demo_user, r.role.iloc[0]
+@app.get("/api/v1/auth/me")
+def auth_me(x_demo_user: str | None = Header(None)):
+    employee_id, role = me(x_demo_user)
+
+    return {
+        "employee_id": employee_id,
+        "role": role
+    }
 @app.get("/api/v1/holidays")
 def holidays(): return hol.to_dict("records")
 @app.get("/api/v1/employees/me")

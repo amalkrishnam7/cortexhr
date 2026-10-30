@@ -1,0 +1,10 @@
+{
+  "test": "missing_month_clarification",
+  "employee_id": "EMP-0002",
+  "message": "show my payslip",
+  "status_code": 200,
+  "intent": "payslip_status",
+  "clarification_requested": true,
+  "guessed_month": false,
+  "result": "PASS"
+}

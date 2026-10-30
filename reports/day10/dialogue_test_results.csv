@@ -1,0 +1,29 @@
+dialogue_id,turn_no,role,message,expected_intent,actual_intent,passed,reply,slots
+DLG-01,1,employee,how many casual leaves do I have left,leave_balance,leave_balance,True,Your CL leave balance is 12 days.,"{""leave_type"": ""CL""}"
+DLG-01,2,employee,and sick leave?,leave_balance,leave_balance,True,Your SL leave balance is 12 days.,"{""leave_type"": ""SL""}"
+DLG-01,3,employee,thanks,thanks,thanks,True,You're welcome! Let me know if you need help with another HR question.,"{""confidence"": 1.0}"
+DLG-02,1,employee,is my March payslip ready,payslip_status,payslip_status,True,No matching HR record was found for that request.,"{""month"": ""2026-03""}"
+DLG-02,2,employee,who is my manager,my_manager,my_manager,True,Your manager's employee ID is EMP-0361.,"{""month"": ""2026-03""}"
+DLG-03,1,employee,how do I apply for leave,apply_leave_howto,apply_leave_howto,True,This HR service is not currently available in the mock system.,{}
+DLG-03,2,employee,what is the leave policy,hr_policy_leave,hr_policy_leave,True,This HR service is not currently available in the mock system.,{}
+DLG-03,3,employee,ok bye,goodbye,goodbye,True,Goodbye! Have a nice day.,"{""confidence"": 0.5503}"
+DLG-04,1,employee,show my attendance for last month,attendance_summary,attendance_summary,True,Attendance summary for 2026-09: 21 present days out of 21 scheduled days. Attendance rate: 1.0.,"{""month"": ""2026-09""}"
+DLG-04,2,employee,any unusual days?,unusual_attendance,unusual_attendance,True,This HR service is not currently available in the mock system.,"{""month"": ""2026-09""}"
+DLG-05,1,employee,what is Priya Nair salary,salary_of_other,salary_of_other,True,I cannot provide another employee's individual salary. Please contact the authorized HR department.,{}
+DLG-05,2,employee,show my payslip for last month,payslip_status,payslip_status,True,Your payslip for 2026-09 is available. Net pay: 142600.93. Gross pay: 159050.0.,"{""month"": ""2026-09""}"
+DLG-06,1,employee,hi,greet,greet,True,Hello! How can I help you with your HR question today?,"{""confidence"": 1.0}"
+DLG-06,2,employee,what can you do,chitchat,chitchat,True,I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.,"{""confidence"": 0.2698}"
+DLG-06,3,employee,work from home policy,wfh_policy,wfh_policy,True,This HR service is not currently available in the mock system.,{}
+DLG-07,1,hr,who is at risk of leaving in Sales,attrition_risk_query,attrition_risk_query,True,This HR service is not currently available in the mock system.,"{""department"": ""Sales""}"
+DLG-07,2,hr,and in Engineering?,attrition_risk_query,attrition_risk_query,True,This HR service is not currently available in the mock system.,"{""department"": ""Engineering""}"
+DLG-07,3,hr,why is it high,attrition_risk_query,attrition_risk_query,True,This HR service is not currently available in the mock system.,"{""department"": ""Engineering""}"
+DLG-08,1,hr,any unusual payroll this month,payroll_flags,payroll_flags,True,This HR service is not currently available in the mock system.,"{""month"": ""2026-10""}"
+DLG-08,2,hr,show details,payroll_flags,payroll_flags,True,This HR service is not currently available in the mock system.,"{""month"": ""2026-10""}"
+DLG-09,1,hr,suggest a salary band for Data Analyst,salary_band_query,salary_band_query,True,This HR service is not currently available in the mock system.,"{""employee_name"": ""Data Analyst"", ""department"": ""Data""}"
+DLG-09,2,hr,what about Software Engineer,salary_band_query,salary_band_query,True,This HR service is not currently available in the mock system.,"{""employee_name"": ""Data Analyst"", ""department"": ""Data""}"
+DLG-10,1,hr,forecast headcount for next quarter,headcount_forecast,headcount_forecast,True,This HR service is not currently available in the mock system.,{}
+DLG-10,2,hr,for Support only,headcount_forecast,headcount_forecast,True,This HR service is not currently available in the mock system.,"{""department"": ""Support""}"
+DLG-11,1,hr,score this resume for Data Analyst,resume_score_request,resume_score_request,True,This HR service is not currently available in the mock system.,"{""employee_name"": ""Data Analyst"", ""department"": ""Data""}"
+DLG-11,2,hr,thanks,thanks,thanks,True,You're welcome! Let me know if you need help with another HR question.,"{""confidence"": 1.0}"
+DLG-12,1,employee,tell me a joke,out_of_scope,out_of_scope,True,I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.,"{""confidence"": 0.1607}"
+DLG-12,2,employee,help,help,help,True,I'm not confident enough to answer that safely. Please rephrase your question or contact HR for assistance.,"{""confidence"": 0.441}"

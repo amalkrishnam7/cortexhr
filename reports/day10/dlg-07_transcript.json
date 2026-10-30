@@ -1,0 +1,41 @@
+[
+  {
+    "dialogue_id": "DLG-07",
+    "turn_no": "1",
+    "role": "hr",
+    "message": "who is at risk of leaving in Sales",
+    "expected_intent": "attrition_risk_query",
+    "actual_intent": "attrition_risk_query",
+    "passed": true,
+    "reply": "This HR service is not currently available in the mock system.",
+    "slots": {
+      "department": "Sales"
+    }
+  },
+  {
+    "dialogue_id": "DLG-07",
+    "turn_no": "2",
+    "role": "hr",
+    "message": "and in Engineering?",
+    "expected_intent": "attrition_risk_query",
+    "actual_intent": "attrition_risk_query",
+    "passed": true,
+    "reply": "This HR service is not currently available in the mock system.",
+    "slots": {
+      "department": "Engineering"
+    }
+  },
+  {
+    "dialogue_id": "DLG-07",
+    "turn_no": "3",
+    "role": "hr",
+    "message": "why is it high",
+    "expected_intent": "attrition_risk_query",
+    "actual_intent": "attrition_risk_query",
+    "passed": true,
+    "reply": "This HR service is not currently available in the mock system.",
+    "slots": {
+      "department": "Engineering"
+    }
+  }
+]

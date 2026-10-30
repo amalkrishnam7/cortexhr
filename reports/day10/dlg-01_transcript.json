@@ -1,0 +1,41 @@
+[
+  {
+    "dialogue_id": "DLG-01",
+    "turn_no": "1",
+    "role": "employee",
+    "message": "how many casual leaves do I have left",
+    "expected_intent": "leave_balance",
+    "actual_intent": "leave_balance",
+    "passed": true,
+    "reply": "Your CL leave balance is 12 days.",
+    "slots": {
+      "leave_type": "CL"
+    }
+  },
+  {
+    "dialogue_id": "DLG-01",
+    "turn_no": "2",
+    "role": "employee",
+    "message": "and sick leave?",
+    "expected_intent": "leave_balance",
+    "actual_intent": "leave_balance",
+    "passed": true,
+    "reply": "Your SL leave balance is 12 days.",
+    "slots": {
+      "leave_type": "SL"
+    }
+  },
+  {
+    "dialogue_id": "DLG-01",
+    "turn_no": "3",
+    "role": "employee",
+    "message": "thanks",
+    "expected_intent": "thanks",
+    "actual_intent": "thanks",
+    "passed": true,
+    "reply": "You're welcome! Let me know if you need help with another HR question.",
+    "slots": {
+      "confidence": 1.0
+    }
+  }
+]
