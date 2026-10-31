@@ -1,0 +1,8 @@
+{
+  "anomaly_score": 0.016109484064148694,
+  "flagged": true,
+  "reason_code": "GROSS_FIXED_MISMATCH",
+  "reason_text": "Gross pay is substantially above fixed monthly gross; verify overtime and variable pay.",
+  "money_at_risk": null,
+  "model_version": "payroll-v1"
+}
