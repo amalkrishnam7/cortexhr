@@ -1,0 +1,6 @@
+resume_id,job_id,job_title,error_type,labelled_rank,final_score,tfidf_similarity,skill_overlap,matched_required_skills,missing_required_skills,matched_nice_skills,experience_years,human_suitability_score,shortlist,reviewer_note
+RES-0119,J02,Senior Software Engineer,False Positive,3,0.3855591164596555,0.3092651940994259,0.4999999999999999,docker; python; rest apis,postgresql; system design,ci/cd,5.9,3,N,Partial match
+RES-0026,J02,Senior Software Engineer,False Positive,5,0.3152155416357806,0.2253592360596344,0.4499999999999999,docker; postgresql; python,rest apis; system design,,9.0,3,N,Partial match
+RES-0081,J01,Software Engineer,False Negative,6,0.3768777809008206,0.1725740792791453,0.6833333333333335,data structures; git; python; sql,rest apis,fastapi; postgresql,1.9,4,Y,Strong match
+RES-0175,J03,Data Analyst,False Negative,6,0.4900440421669136,0.3167400702781893,0.7500000000000001,data visualization; excel; python; sql,statistics,apache superset; pandas; power bi,2.5,4,Y,Strong match
+RES-0091,J04,ML Engineer,False Negative,6,0.5252130602664005,0.308688433777334,0.85,machine learning; model deployment; python; scikit-learn; sql,,docker; tensorflow,7.7,5,Y,Strong match

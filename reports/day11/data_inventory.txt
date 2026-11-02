@@ -1,0 +1,102 @@
+
+======================================================================
+JOB DESCRIPTIONS
+Rows: 10
+Columns: ['job_id', 'job_title', 'department_id', 'job_level', 'min_experience_years', 'required_skills', 'nice_to_have_skills', 'education_preference', 'work_location', 'openings', 'description_text']
+Data types:
+job_id                    str
+job_title                 str
+department_id             str
+job_level               int64
+min_experience_years    int64
+required_skills           str
+nice_to_have_skills       str
+education_preference      str
+work_location             str
+openings                int64
+description_text          str
+Missing values:
+job_id                  0
+job_title               0
+department_id           0
+job_level               0
+min_experience_years    0
+required_skills         0
+nice_to_have_skills     0
+education_preference    0
+work_location           0
+openings                0
+description_text        0
+First 3 records:
+job_id                job_title department_id  job_level  min_experience_years                                      required_skills                                     nice_to_have_skills                       education_preference                            work_location  openings                                                                                                                                                                                                                                           description_text
+   J01        Software Engineer           D01          2                     2         Python; SQL; REST APIs; Git; Data Structures  Docker; AWS; Django; FastAPI; PostgreSQL; Unit Testing B.E./B.Tech in Computer Science or related Bengaluru / Chennai / Hyderabad (hybrid)         4 Zenith Nova Technologies is hiring a Software Engineer for the D01 team. You will own day-to-day delivery in your area, work closely with colleagues across departments and help us improve how we serve customers. Must have: Python, SQL, REST APIs, Git
+   J02 Senior Software Engineer           D01          3                     6 Python; System Design; REST APIs; PostgreSQL; Docker        Kubernetes; AWS; Microservices; CI/CD; Mentoring                         B.E./B.Tech or MCA Bengaluru / Chennai / Hyderabad (hybrid)         3 Zenith Nova Technologies is hiring a Senior Software Engineer for the D01 team. You will own day-to-day delivery in your area, work closely with colleagues across departments and help us improve how we serve customers. Must have: Python, System Desig
+   J03             Data Analyst           D03          2                     2   SQL; Excel; Python; Data Visualization; Statistics Power BI; Tableau; pandas; A/B Testing; Apache Superset         Bachelor's in a quantitative field Bengaluru / Chennai / Hyderabad (hybrid)         4 Zenith Nova Technologies is hiring a Data Analyst for the D03 team. You will own day-to-day delivery in your area, work closely with colleagues across departments and help us improve how we serve customers. Must have: SQL, Excel, Python, Data Visuali
+
+======================================================================
+RESUMES
+Rows: 185
+Columns: ['resume_id', 'candidate_name', 'email', 'city', 'total_experience_years', 'current_title', 'current_company', 'highest_education', 'college_tier', 'skills', 'certifications', 'source_format', 'layout_difficulty', 'target_job_family', 'resume_text']
+Data types:
+resume_id                     str
+candidate_name                str
+email                         str
+city                          str
+total_experience_years    float64
+current_title                 str
+current_company               str
+highest_education             str
+college_tier                  str
+skills                        str
+certifications                str
+source_format                 str
+layout_difficulty             str
+target_job_family             str
+resume_text                   str
+Missing values:
+resume_id                   0
+candidate_name              0
+email                       0
+city                        0
+total_experience_years      0
+current_title               0
+current_company             0
+highest_education           0
+college_tier                0
+skills                      0
+certifications            114
+source_format               0
+layout_difficulty           0
+target_job_family           0
+resume_text                 0
+First 3 records:
+resume_id    candidate_name                               email      city  total_experience_years     current_title           current_company highest_education college_tier                                                                                                                             skills certifications source_format layout_difficulty target_job_family                                                                                                                                                                                                                                                        resume_text
+ RES-0001     Girish Joseph     girish.joseph@mail-demo.example Delhi NCR                     4.8       ML Engineer Quantum Leaf Technologies   M.Sc Statistics       Tier 3 MLOps; Communication; TensorFlow; scikit-learn; PyTorch; Machine Learning; Python; Model Deployment; System Design; SQL; MS Office            NaN          DOCX  Missing sections               J04 GIRISH JOSEPH\nDelhi NCR | girish.joseph@mail-demo.example\n\nSUMMARY\nExperienced ml engineer with 4.8 years of experience. Strengths include MLOps, Communication, TensorFlow.\n\nEXPERIENCE\nML Engineer, Quantum Leaf Technologies (2.2 yrs)\n- Trained models
+ RES-0002   Mythili Abraham   mythili.abraham@mail-demo.example    Mumbai                     3.7      HR Executive          Lakeview Systems            MBA HR       Tier 3                                 Python; HR Policies; Leadership; Payroll Basics; HRIS; Time Management; Communication; Recruitment            NaN           PDF             Clean               J07 MYTHILI ABRAHAM\nMumbai | mythili.abraham@mail-demo.example\n\nSUMMARY\nMotivated hr executive with 3.7 years of experience. Strengths include Python, HR Policies, Leadership.\n\nEXPERIENCE\nHR Executive, Lakeview Systems (2.1 yrs)\n- Closed 43 positions in 
+ RES-0003 Sneha Subramanian sneha.subramanian@mail-demo.example     Kochi                     5.7 Software Engineer        Bytewave Solutions            M.Tech       Tier 3                                                            Critical Thinking; Python; Machine Learning; Teamwork; Product Roadmaps            NaN           PDF             Clean               J02  SNEHA SUBRAMANIAN\nKochi | sneha.subramanian@mail-demo.example\n\nSUMMARY\nExperienced software engineer with 5.7 years of experience. Strengths include Critical Thinking, Python, Machine Learning.\n\nEXPERIENCE\nSoftware Engineer, Bytewave Solutions (2.9 y
+
+======================================================================
+HUMAN LABELS
+Rows: 555
+Columns: ['resume_id', 'job_id', 'human_suitability_score', 'shortlist', 'required_skill_coverage', 'nice_skill_coverage', 'reviewer_note']
+Data types:
+resume_id                      str
+job_id                         str
+human_suitability_score      int64
+shortlist                      str
+required_skill_coverage    float64
+nice_skill_coverage        float64
+reviewer_note                  str
+Missing values:
+resume_id                  0
+job_id                     0
+human_suitability_score    0
+shortlist                  0
+required_skill_coverage    0
+nice_skill_coverage        0
+reviewer_note              0
+First 3 records:
+resume_id job_id  human_suitability_score shortlist  required_skill_coverage  nice_skill_coverage reviewer_note
+ RES-0001    J04                        4         Y                      1.0                  0.6  Strong match
+ RES-0001    J09                        2         N                      0.0                  0.0    Weak match
+ RES-0001    J03                        2         N                      0.4                  0.0    Weak match

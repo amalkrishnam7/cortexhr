@@ -1,0 +1,11 @@
+job_id,job_title,required_skills,nice_to_have_skills
+J01,Software Engineer,python; sql; rest apis; git; data structures,docker; aws; django; fastapi; postgresql; unit testing
+J02,Senior Software Engineer,python; system design; rest apis; postgresql; docker,kubernetes; aws; microservices; ci/cd; mentoring
+J03,Data Analyst,sql; excel; python; data visualization; statistics,power bi; tableau; pandas; a/b testing; apache superset
+J04,ML Engineer,python; machine learning; scikit-learn; sql; model deployment,tensorflow; pytorch; mlops; docker; nlp
+J05,Product Manager,product roadmaps; user research; stakeholder management; agile; analytics,figma; sql; a/b testing; go-to-market
+J06,Customer Support Executive,customer communication; ticketing tools; problem solving; empathy; english proficiency,zendesk; crm; regional language fluency; escalation handling
+J07,HR Executive,recruitment; employee onboarding; hr policies; ms excel; communication,hris; payroll basics; labour law basics; engagement surveys
+J08,Accountant,tally; gst; bookkeeping; ms excel; bank reconciliation,tds; financial reporting; sap; audit support
+J09,Account Executive,b2b sales; crm; lead generation; negotiation; presentation skills,salesforce; cold outreach; account planning; saas sales
+J10,Digital Marketing Executive,seo; content marketing; google analytics; social media marketing; email campaigns,google ads; hubspot; copywriting; a/b testing
