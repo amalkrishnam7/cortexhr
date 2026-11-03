@@ -1,0 +1,2 @@
+jobs_evaluated,labelled_pairs_evaluated,average_precision_at_5,average_recall_at_5,average_ndcg_at_5,total_top5_shortlist_hits,total_human_shortlisted,false_positives
+10,555,0.96,0.5052631578947369,0.9727759835797343,48,95,2
