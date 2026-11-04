@@ -1,0 +1,7 @@
+model,roc_auc_mean,roc_auc_sd,pr_auc_mean,precision_mean,recall_mean,f1_mean,accuracy_mean,comment,evaluation_source,pr_auc_sd,precision_sd,recall_sd,f1_sd,accuracy_sd
+Dummy (always stays),0.5,0.0,0.146,0.0,0.0,0.0,0.854,Looks 85% accurate yet catches nobody: why accuracy alone misleads,Supplied baseline benchmark,,,,,
+Logistic Regression (class_weight=balanced),0.713,0.01,0.332,0.26,0.63,0.368,0.683,Clean features only (reference target),Supplied baseline benchmark,,,,,
+"Decision Tree (depth 4, balanced)",0.65,0.019,0.256,0.234,0.524,0.322,0.676,Clean features only (reference target),Supplied baseline benchmark,,,,,
+"Random Forest (300 trees, balanced)",0.715,0.018,0.336,0.523,0.089,0.151,0.854,Clean features only (reference target),Supplied baseline benchmark,,,,,
+Logistic Regression (same folds),0.6994392684610078,0.042802031355010976,0.3098950562908579,0.2595551436937576,0.610351966873706,0.36412957577212474,0.6885713533854372,,Task 13 same-fold CV,0.04881204060237433,0.015599419664496144,0.037802684385256406,0.020967888777871313,0.013049507075561753
+XGBoost v2 (same folds),0.7304290991759022,0.028835325253063655,0.3684089696304319,0.74,0.04877846790890269,0.09124719239787733,0.8585203898143032,,Task 13 same-fold CV,0.05487861369538227,0.22410315085295482,0.019477989744736347,0.0355652636652583,0.004962422899257881

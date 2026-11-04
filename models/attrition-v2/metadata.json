@@ -1,0 +1,86 @@
+{
+    "model_version": "attrition-v2",
+    "created_at": "2026-11-04T11:39:37",
+    "target": "left_within_12m",
+    "dataset": "03_Data\\csv\\attrition_dataset.csv",
+    "dataset_rows": 2389,
+    "feature_count": 31,
+    "numeric_features": [
+        "job_level",
+        "tenure_months",
+        "total_experience_years",
+        "previous_employers_count",
+        "commute_distance_km",
+        "annual_fixed_pay",
+        "comp_ratio",
+        "raises_received",
+        "last_raise_pct",
+        "months_since_last_raise",
+        "promotions_received",
+        "months_since_last_promotion",
+        "internal_transfers",
+        "last_performance_rating",
+        "last_engagement_score",
+        "manager_changes_12m",
+        "training_hours_12m",
+        "attendance_rate_3m",
+        "late_arrivals_3m",
+        "avg_overtime_hours_per_month_3m",
+        "avg_hours_worked_3m",
+        "wfh_share_3m",
+        "unpaid_leave_days_6m",
+        "paid_leave_days_6m",
+        "dept_attrition_rate_prior_12m"
+    ],
+    "categorical_features": [
+        "department_id",
+        "role_id",
+        "work_location",
+        "work_mode",
+        "employment_type",
+        "highest_education"
+    ],
+    "excluded_columns": [
+        "left_within_12m",
+        "exit_date",
+        "resignation_date",
+        "exit_reason",
+        "exit_interview_done",
+        "fnf_settlement_amount",
+        "voluntary_left_within_12m",
+        "row_id",
+        "employee_id",
+        "observation_date",
+        "source"
+    ],
+    "cross_validation": {
+        "type": "StratifiedKFold",
+        "n_splits": 5,
+        "shuffle": true,
+        "random_state": 42
+    },
+    "selection_metric": "Mean fold PR-AUC",
+    "best_trial": 3,
+    "best_parameters": {
+        "n_estimators": 250,
+        "max_depth": 2,
+        "learning_rate": 0.03,
+        "min_child_weight": 3
+    },
+    "oof_metrics": {
+        "roc_auc_mean": 0.7304290991759022,
+        "roc_auc_sd": 0.028835325253063655,
+        "pr_auc_mean": 0.3684089696304319,
+        "pr_auc_sd": 0.05487861369538227,
+        "precision_mean": 0.74,
+        "recall_mean": 0.04877846790890269,
+        "f1_mean": 0.09124719239787733,
+        "accuracy_mean": 0.8585203898143032
+    },
+    "calibration": {
+        "model": "XGBoost v2",
+        "brier_score": 0.11154680699110031,
+        "log_loss": 0.3698687255382538
+    },
+    "calibration_status": "Evaluated using out-of-fold predictions; no calibration adjustment applied yet."
+}
