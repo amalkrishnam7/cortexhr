@@ -1,0 +1,4 @@
+﻿feature,review_question,review_status
+tenure_months,Does the wording unfairly suggest that new joiners are a problem?,Reviewed - neutral wording accepted
+last_engagement_score,Does the wording imply that an employee is personally at fault?,Reviewed - model contribution wording accepted
+commute_distance_km,Does the wording avoid assuming that the employee can change their commute?,Reviewed - neutral wording accepted
