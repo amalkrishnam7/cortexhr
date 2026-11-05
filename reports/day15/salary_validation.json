@@ -1,0 +1,10 @@
+{
+    "total_records": 2934,
+    "raw_predictions_below_minimum": 1361,
+    "raw_predictions_within_band": 1573,
+    "raw_predictions_above_maximum": 0,
+    "improved_blended_predictions_below_minimum": 691,
+    "improved_blended_predictions_within_band": 2243,
+    "improved_blended_predictions_above_maximum": 0,
+    "unique_recommended_midpoints": 1889
+}
