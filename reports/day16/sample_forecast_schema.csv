@@ -1,0 +1,11 @@
+column_name,data_type
+forecast_id,str
+metric,str
+department_id,str
+forecast_month,datetime64[us]
+forecast_value,float64
+lower_80,float64
+upper_80,float64
+method,str
+trained_through,str
+model_version,str

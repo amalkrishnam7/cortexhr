@@ -1,0 +1,16 @@
+{
+    "model_version": "seasonal-trend-baseline-0.1",
+    "method": "linear trend (36m) + half-strength seasonality",
+    "trained_through": "2026-09",
+    "forecast_months": [
+        "2026-10",
+        "2026-11",
+        "2026-12",
+        "2027-01",
+        "2027-02",
+        "2027-03"
+    ],
+    "prediction_interval": "80%",
+    "training_window_months": 36,
+    "future_events_assumed": "No known future events"
+}

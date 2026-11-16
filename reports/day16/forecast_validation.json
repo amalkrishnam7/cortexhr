@@ -1,0 +1,20 @@
+{
+    "checks": {
+        "columns_match_sample": true,
+        "row_count_matches_sample": true,
+        "six_forecast_months": true,
+        "department_coverage_matches": true,
+        "headcount_rows": true,
+        "attrition_rows": true,
+        "no_missing_values": true,
+        "unique_forecast_ids": true,
+        "valid_80_intervals": true,
+        "non_negative_forecasts": true,
+        "backtest_has_both_methods": true,
+        "backtest_has_both_targets": true,
+        "trained_through_september_2026": true
+    },
+    "passed": 13,
+    "total": 13,
+    "overall_status": "PASS"
+}
