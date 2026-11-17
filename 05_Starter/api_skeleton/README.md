@@ -73,14 +73,49 @@ Keep the server terminal open while sending requests.
 
 ## 7. API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/v1/health` | Check service health |
-| POST | `/v1/anomaly/attendance` | Detect attendance anomalies |
-| POST | `/v1/anomaly/payroll` | Detect payroll anomalies |
-| POST | `/v1/anomaly/payroll/batch` | Score multiple payroll records |
-| GET | `/v1/attrition/risk/{employee_id}` | Placeholder for a future task |
-| POST | `/v1/chat` | Placeholder for a future task |
+All API endpoints use the `/v1` prefix.
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/v1/health` | Check API health | Public |
+| POST | `/v1/anomaly/attendance` | Detect attendance anomalies | API |
+| POST | `/v1/anomaly/payroll` | Detect payroll anomalies | API |
+| POST | `/v1/anomaly/payroll/batch` | Detect anomalies in multiple payroll records | API |
+| GET | `/v1/attrition/risk/{employee_id}` | Retrieve employee attrition risk and explanations | Employee own record / HR / ADMIN |
+| POST | `/v1/chat` | HR chatbot with conversation context | Authenticated demo user |
+| POST | `/v1/pay-band/recommendation` | Generate fair pay-band recommendations | HR / ADMIN |
+| POST | `/v1/resume/rank` | Rank resumes against a job description | HR / ADMIN |
+| GET | `/v1/forecast` | Retrieve workforce forecasts | HR / ADMIN |
+
+### Authentication
+
+Protected endpoints use the `X-Demo-User` HTTP header with a valid demo employee ID.
+
+Example:
+
+```http
+X-Demo-User: EMP-0011
+```
+
+### Common HTTP Status Codes
+
+- `200` – Successful request
+- `403` – Access forbidden
+- `404` – Requested record or forecast not found
+- `422` – Input validation or missing authentication header error
+
+### Forecast Filters
+
+The forecast endpoint supports optional query parameters:
+
+- `metric`: Forecast metric, such as `headcount_end`
+- `department_id`: Department identifier, such as `ALL` or `D01`
+
+Example:
+
+```text
+GET /v1/forecast?metric=headcount_end&department_id=ALL
+```
 
 ## 8. Test the Health Endpoint
 
@@ -171,42 +206,43 @@ The batch endpoint returns the number of records processed and the corresponding
 
 ## 13. Automated Tests
 
-From the `05_Starter/api_skeleton` directory, run:
+Run the automated API tests from the `05_Starter/api_skeleton` directory:
 
 ```powershell
-python -m pytest tests -v
+python -m pytest tests/test_api.py -v
+
 ```
 
-Observed result:
 
-```text
-6 passed in 6.44s
+## 14. Model and Service Loading
+
+The FastAPI application uses its lifespan startup function to load the required models and services once when the application starts.
+
+Integrated components include:
+
+- Attendance anomaly detection model
+- Payroll anomaly detection model
+- Chatbot intent classification model
+- Attrition prediction model
+- Pay-band recommendation model
+- Resume-ranking service
+- Workforce forecasting service
+
+The loaded models and services are reused across API requests instead of being reloaded for every request.
+
+The application also loads the required supporting datasets and configuration files during startup.
+
+If a required model or service fails to load, application startup reports an error.
+
+### Smoke Testing
+
+Run the smoke-test script:
+
+```powershell
+python smoke_test.py
 ```
-
-The six tests cover:
-
-1. Health endpoint
-2. Attendance scoring
-3. Payroll scoring
-4. Missing attendance employee ID
-5. Missing payroll feature
-6. Batch size limit
-
-Test output is saved in:
-
-`reports/day8/pytest_results.txt`
-
-## 14. Model Loading
-
-Both model artifacts are loaded through the FastAPI lifespan startup function:
-
-- `models/attendance_detector.joblib`
-- `models/payroll_detector.joblib`
-
-The models and their associated imputers are loaded once when the application starts, rather than being loaded for every request.
-
 ## 15. Conclusion
 
-The CortexHR anomaly API has been implemented with attendance and payroll scoring, startup model loading, input validation, automated tests, and a batch payroll endpoint.
+The CortexHR API integrates attendance and payroll anomaly detection, attrition risk prediction, HR chatbot functionality, pay-band recommendations, resume ranking, and workforce forecasting.
 
-The observed tests passed, and the attendance and payroll endpoints returned successful responses during manual testing.
+The application uses Pydantic validation, loads models and services at startup, and includes automated API tests and a smoke-test script.

@@ -1,4 +1,4 @@
-
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 import math
@@ -23,6 +23,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from models.reason_codes import attendance_reason, payroll_reason
+from app.services.resume_ranking import ResumeRankingService
 
 
 # ---------- Request and response schemas ----------
@@ -97,6 +98,89 @@ class ChatOut(BaseModel):
     reply: str
     slots: dict = {}
 
+class ResumeRankIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str = Field(min_length=1, max_length=50)
+    top_k: int = Field(default=10, ge=1, le=50)
+
+
+class ResumeRankOut(BaseModel):
+    resume_id: str
+    job_id: str
+    job_title: str
+    tfidf_similarity: float
+    required_skill_coverage: float
+    nice_skill_coverage: float
+    skill_overlap: float
+    matched_required_skills: list[str]
+    missing_required_skills: list[str]
+    matched_nice_skills: list[str]
+    experience_years: float | None
+    final_score: float
+    rank: int    
+
+class ForecastOut(BaseModel):
+    forecast_id: str
+    metric: str
+    department_id: str
+    forecast_month: str
+    forecast_value: float
+    lower_80: float
+    upper_80: float
+    method: str
+    trained_through: str
+    model_version: str
+
+class PayBandIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hire_id: str = Field(min_length=1, max_length=100)
+    role_id: str = Field(min_length=1, max_length=50)
+    job_level: int = Field(ge=1)
+    band_min_2026: float = Field(gt=0)
+    band_mid_2026: float = Field(gt=0)
+    band_max_2026: float = Field(gt=0)
+    prior_experience_years: float = Field(ge=0)
+    skills_count: int = Field(ge=0)
+    market_index: float = Field(ge=0)
+    work_location: str = Field(min_length=1, max_length=100)
+    department_id: str = Field(min_length=1, max_length=50)
+
+    @field_validator("band_mid_2026")
+    @classmethod
+    def validate_band_midpoint(cls, value, info):
+        minimum = info.data.get("band_min_2026")
+        if minimum is not None and value < minimum:
+            raise ValueError("Band midpoint cannot be below minimum.")
+        return value
+
+    @field_validator("band_max_2026")
+    @classmethod
+    def validate_band_maximum(cls, value, info):
+        minimum = info.data.get("band_min_2026")
+        midpoint = info.data.get("band_mid_2026")
+
+        if minimum is not None and value < minimum:
+            raise ValueError("Band maximum cannot be below minimum.")
+
+        if midpoint is not None and value < midpoint:
+            raise ValueError("Band maximum cannot be below midpoint.")
+
+        return value
+
+
+class PayBandOut(BaseModel):
+    hire_id: str
+    raw_model_prediction: float
+    recommended_low: int
+    recommended_mid: int
+    recommended_high: int
+    model_version: str
+    review_required: bool
+    note: str
+
+
 
 # ---------- Load models once at application startup ----------
 
@@ -121,6 +205,134 @@ async def lifespan(app: FastAPI):
         raise RuntimeError(f"Missing model file: {chatbot_path}")
 
     app.state.chatbot_artifact = joblib.load(chatbot_path)
+        # Load the Task 14 attrition model and verified explanations.
+    attrition_model_path = (
+        MODEL_DIR
+        / "attrition-v2"
+        / "attrition_v2_pipeline.joblib"
+    )
+
+    attrition_explanations_path = (
+        PROJECT_ROOT
+        / "reports"
+        / "day14"
+        / "attrition_risk_explanations.csv"
+    )
+
+    if not attrition_model_path.exists():
+        raise RuntimeError(
+            f"Missing attrition model: {attrition_model_path}"
+        )
+
+    if not attrition_explanations_path.exists():
+        raise RuntimeError(
+            f"Missing attrition explanations: "
+            f"{attrition_explanations_path}"
+        )
+
+    app.state.attrition_artifact = joblib.load(
+        attrition_model_path
+    )
+
+    app.state.attrition_explanations = pd.read_csv(
+        attrition_explanations_path
+    )
+
+    required_columns = {
+        "employee_id",
+        "risk_score_12m",
+        "risk_band",
+        "top_reason_1",
+        "top_reason_2",
+        "top_reason_3",
+        "model_version",
+    }
+
+    missing_columns = (
+        required_columns
+        - set(app.state.attrition_explanations.columns)
+    )
+
+    if missing_columns:
+        raise RuntimeError(
+            f"Attrition explanation columns missing: "
+            f"{sorted(missing_columns)}"
+        )
+
+    if app.state.attrition_explanations["employee_id"].duplicated().any():
+        raise RuntimeError(
+            "Duplicate employee IDs in attrition explanations."
+        )
+
+        # Load the Task 15 fair pay-band model.
+    pay_band_model_path = (
+        PROJECT_ROOT
+        / "reports"
+        / "day15"
+        / "fair_pay_gradient_boosting.joblib"
+    )
+
+    if not pay_band_model_path.exists():
+        raise RuntimeError(
+            f"Missing pay-band model: {pay_band_model_path}"
+        )
+
+    app.state.pay_band_artifact = joblib.load(
+        pay_band_model_path
+    )
+
+    expected_pay_band_features = [
+        "role_id",
+        "job_level",
+        "band_min_2026",
+        "band_mid_2026",
+        "band_max_2026",
+        "prior_experience_years",
+        "skills_count",
+        "market_index",
+        "work_location",
+        "department_id",
+    ]
+
+    actual_pay_band_features = list(
+        app.state.pay_band_artifact.feature_names_in_
+    )
+
+    if actual_pay_band_features != expected_pay_band_features:
+        raise RuntimeError(
+            "Pay-band model feature mismatch."
+        )
+
+    print("Pay-band model loaded successfully.")
+
+        # Load the resume-ranking service once at startup.
+    try:
+        app.state.resume_ranking_service = ResumeRankingService()
+        print(
+            "Resume-ranking service loaded successfully. "
+            f"Resumes: {len(app.state.resume_ranking_service.resumes)}, "
+            f"Jobs: {len(app.state.resume_ranking_service.jobs)}"
+        )
+    except Exception as exc:
+        raise RuntimeError(
+            f"Failed to load resume-ranking service: {exc}"
+        ) from exc
+
+    # Load the Task 16 forecast service once at startup.
+    try:
+        from app.services.forecast_service import ForecastService
+
+        app.state.forecast_service = ForecastService()
+
+        print(
+            "Forecast service loaded successfully. "
+            f"Records: {len(app.state.forecast_service.forecasts)}, "
+            f"Model: {app.state.forecast_service.metadata['model_version']}"
+        )
+    except Exception as exc:
+        raise RuntimeError(
+            f"Failed to load forecast service: {exc}"
+        ) from exc
 
     yield
 
@@ -133,7 +345,10 @@ app = FastAPI(
 
 # ---------- Task 10: Session memory ----------
 
-MOCK_HR_URL = "http://127.0.0.1:9000"
+MOCK_HR_URL = os.getenv(
+    "MOCK_HR_URL",
+    "http://127.0.0.1:9000"
+).rstrip("/")
 
 # Demo-only in-memory conversation store.
 # Each session remembers its previous intent and extracted slots.
@@ -954,14 +1169,155 @@ def extract_slots(text: str, previous_slots: dict | None = None):
 
 # ---------- Existing future-task endpoints ----------
 
+
 @app.get("/v1/attrition/risk/{employee_id}", response_model=RiskOut)
-def attrition(employee_id: str):
-    raise HTTPException(
-        status_code=501,
-        detail="CX-14: load your saved model and explain the score",
+def attrition(
+    employee_id: str,
+    x_demo_user: str = Header(...),
+):
+    """
+    Return the verified Task 14 attrition-risk snapshot.
+
+    Employees can access only their own record.
+    HR and ADMIN users can access other employee records.
+    """
+    # Authenticate the requesting user.
+    user = authenticate_demo_user(x_demo_user)
+
+    requester_id = user["employee_id"]
+    role = user["role"].upper()
+
+    # Enforce employee self-access and HR/ADMIN permissions.
+    if requester_id != employee_id:
+        if not check_intent_permission("attrition_risk_query", role):
+            raise HTTPException(
+                status_code=403,
+                detail="You are not authorized to access this employee's attrition risk.",
+            )
+
+    # Retrieve the employee's existing Task 14 explanation.
+    records = app.state.attrition_explanations
+
+    matching = records[
+        records["employee_id"].astype(str) == employee_id
+    ]
+
+    if matching.empty:
+        raise HTTPException(
+            status_code=404,
+            detail="No attrition risk record found for this employee.",
+        )
+
+    record = matching.iloc[0]
+
+    return RiskOut(
+        employee_id=str(record["employee_id"]),
+        risk_score_12m=float(record["risk_score_12m"]),
+        risk_band=str(record["risk_band"]),
+        top_reason_1=str(record["top_reason_1"]),
+        top_reason_2=str(record["top_reason_2"]),
+        top_reason_3=str(record["top_reason_3"]),
+        model_version=str(record["model_version"]),
     )
 
 
+# ---------- Task 15: Fair Pay-Band Recommendation ----------
+
+@app.post(
+    "/v1/pay-band/recommendation",
+    response_model=PayBandOut,
+)
+def recommend_pay_band(
+    request: PayBandIn,
+    x_demo_user: str = Header(...),
+):
+    # Authenticate the requester.
+    user = authenticate_demo_user(x_demo_user)
+    role = user["role"].upper()
+
+    # Only HR and ADMIN can generate salary recommendations.
+    if role not in {"HR", "ADMIN"}:
+        raise HTTPException(
+            status_code=403,
+            detail="Only HR or ADMIN can access pay-band recommendations.",
+        )
+
+    # Prepare the exact feature order used during training.
+    features = pd.DataFrame([{
+        "role_id": request.role_id,
+        "job_level": request.job_level,
+        "band_min_2026": request.band_min_2026,
+        "band_mid_2026": request.band_mid_2026,
+        "band_max_2026": request.band_max_2026,
+        "prior_experience_years": request.prior_experience_years,
+        "skills_count": request.skills_count,
+        "market_index": request.market_index,
+        "work_location": request.work_location,
+        "department_id": request.department_id,
+    }])
+
+    # Generate raw model prediction.
+    model = app.state.pay_band_artifact
+    raw_prediction = float(model.predict(features)[0])
+
+    # Apply the verified 70/30 blending formula.
+    blended_midpoint = (
+        0.70 * raw_prediction
+        + 0.30 * request.band_mid_2026
+    )
+
+    # Constrain recommendation to approved salary boundaries.
+    recommended_mid = int(round(
+        max(
+            request.band_min_2026,
+            min(blended_midpoint, request.band_max_2026),
+        )
+    ))
+
+    return PayBandOut(
+        hire_id=request.hire_id,
+        raw_model_prediction=round(raw_prediction, 2),
+        recommended_low=int(request.band_min_2026),
+        recommended_mid=recommended_mid,
+        recommended_high=int(request.band_max_2026),
+        model_version="fair-pay-gradient-boosting-v1",
+        review_required=True,
+        note=(
+            "Advisory recommendation only. "
+            "HR review is required before any salary decision."
+        ),
+    )
+
+@app.post("/v1/resume/rank", response_model=list[ResumeRankOut])
+def rank_resumes(
+    request: ResumeRankIn,
+    x_demo_user: str = Header(...)
+):
+    # Authenticate the requester.
+    user = authenticate_demo_user(x_demo_user)
+
+    role = user["role"].upper()
+
+    # Resume ranking is restricted to HR and ADMIN.
+    if role not in {"HR", "ADMIN"}:
+        raise HTTPException(
+            status_code=403,
+            detail="Only HR or ADMIN can access resume rankings."
+        )
+
+    try:
+        results = app.state.resume_ranking_service.rank_candidates(
+            job_id=request.job_id,
+            top_k=request.top_k
+        )
+
+        return results
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
 
 
 # ---------- Task 10: Rule-based intent detection ----------
@@ -1112,7 +1468,8 @@ def chat(
     )
 
     intent = rule_intent or result["intent"]
-    # Retrieve approved FAQ answers for rule-detected FAQ intents.
+
+    # Return approved FAQ answers immediately.
     if intent in SAFE_FAQ_CATEGORIES:
         faq_answer = retrieve_faq_answer(
             cleaned,
@@ -1121,11 +1478,11 @@ def chat(
         )
 
         if faq_answer:
-            result = {
-                "intent": intent,
-                "reply": faq_answer,
-                "slots": result.get("slots", {}),
-            }
+            return ChatOut(
+                intent=intent,
+                reply=faq_answer,
+                slots=result.get("slots", {}),
+            )
 
     # 6. Reuse previous intent for short follow-up messages.
     followup_starters = (
@@ -1233,3 +1590,33 @@ def chat(
         slots=slots,
     )
 
+@app.get("/v1/forecast", response_model=list[ForecastOut])
+def get_forecasts(
+    metric: str | None = None,
+    department_id: str | None = None,
+    x_demo_user: str = Header(...),
+):
+    # Authenticate requester.
+    user = authenticate_demo_user(x_demo_user)
+
+    role = user["role"].upper()
+
+    # Forecast access is restricted to HR and ADMIN.
+    if role not in {"HR", "ADMIN"}:
+        raise HTTPException(
+            status_code=403,
+            detail="Only HR or ADMIN can access forecasts."
+        )
+
+    results = app.state.forecast_service.get_forecasts(
+        metric=metric,
+        department_id=department_id,
+    )
+
+    if not results:
+        raise HTTPException(
+            status_code=404,
+            detail="No forecast records found for the requested filters."
+        )
+
+    return results

@@ -3,3 +3,37 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 *.pyc
+
+# Environment and secrets
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python environments and generated files
+.venv*/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Local editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local backup files
+app/main_before_attrition.py
+
+app/main_task9_backup.py
+
+# Local API backup files
+**/main_before_attrition.py
+**/main_task9_backup.py
+
+**/main_task9_backup.py
+
+# Accidental output and old test backups
+day17 -File*
+**/test_backups/

@@ -1,0 +1,29 @@
+CortexHR API - Production Readiness Notes
+Date: 2026-11-17
+
+1. Conversation session storage
+   Current implementation: Python in-memory dictionary (SESSION_STORE).
+
+   Limitations:
+   - Session data is lost when the API restarts.
+   - Multiple API workers maintain separate session stores.
+   - Session IDs should be scoped to authenticated users to prevent cross-user session collisions.
+
+   Recommendation:
+   - Use Redis or another shared session store for multi-worker deployment.
+   - Scope session keys by authenticated user and session ID.
+   - Configure session expiration (TTL).
+   - Test concurrent access and session isolation.
+
+   Current status:
+   Suitable for local demonstration and single-worker testing.
+   Not yet production-ready for multi-worker session management.
+
+2. Mock HR service
+   MOCK_HR_URL is configurable through an environment variable.
+   Production deployment requires a reachable, secured mock HR service
+   or replacement with the actual HR service.
+
+3. API testing
+   Automated tests: 30 passed.
+   Smoke tests: 5 passed.

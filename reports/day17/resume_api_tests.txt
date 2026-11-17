@@ -1,0 +1,29 @@
+﻿RESUME RANKING API - DAY 17
+
+Endpoint: POST /v1/resume/rank
+
+Test 1: HR user EMP-0011
+Expected: 200 OK
+Actual: 200 OK
+Result: PASS
+
+Test 2: Employee user EMP-0188
+Expected: 403 Forbidden
+Actual: 403 Forbidden
+Result: PASS
+
+Test 3: Invalid job ID J999
+Expected: 404 Not Found
+Actual: 404 Not Found
+Result: PASS
+
+Test 4: Top 5 ranking for J01
+Expected: RES-0138 ranked first
+Actual: RES-0138 ranked first
+Result: PASS
+
+Test 5: Original Task 12 comparison
+Expected: Identical ranking order
+Actual: Identical ranking order
+Maximum score difference: 0.000000491
+Result: PASS
