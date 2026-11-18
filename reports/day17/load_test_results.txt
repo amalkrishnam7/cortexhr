@@ -1,0 +1,30 @@
+CortexHR - Task 17 Load Test Evidence
+=====================================
+
+Target:
+https://cortexhr-production-fe1f8528.up.railway.app
+
+Endpoint:
+/v1/anomaly/attendance
+
+Test configuration:
+Total requests: 100
+Concurrent workers: 100
+
+Results:
+Successful requests: 100
+Failed requests: 0
+Success rate: 100%
+Total duration: 5.74 seconds
+Average response time: 2.735 seconds
+Median response time: 2.272 seconds
+95th percentile: 5.364 seconds
+Maximum response time: 5.715 seconds
+
+Conclusion:
+The API successfully handled all 100 requests in this test.
+No request failures were observed.
+
+Limitations:
+This was a single-endpoint test using synthetic attendance data.
+It does not establish sustained production capacity.

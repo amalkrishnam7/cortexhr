@@ -246,3 +246,45 @@ python smoke_test.py
 The CortexHR API integrates attendance and payroll anomaly detection, attrition risk prediction, HR chatbot functionality, pay-band recommendations, resume ranking, and workforce forecasting.
 
 The application uses Pydantic validation, loads models and services at startup, and includes automated API tests and a smoke-test script.
+
+## 16. Load Testing and Scalability Analysis
+
+### Test Configuration
+- Hosting: Railway
+- Endpoint: `/v1/anomaly/attendance`
+- Concurrent requests: 100
+- Workers: 100
+- Test data: Synthetic attendance records
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Total requests | 100 |
+| Successful requests | 100 |
+| Failed requests | 0 |
+| Success rate | 100% |
+| Total duration | 5.74 seconds |
+| Average response time | 2.735 seconds |
+| Median response time | 2.272 seconds |
+| 95th percentile | 5.364 seconds |
+| Maximum response time | 5.715 seconds |
+
+### Bottleneck Hypothesis
+
+The first likely bottleneck under increased concurrency is CPU contention and increased response latency on the hosted API.
+
+Other potential bottlenecks include:
+- Railway CPU and memory limits.
+- External Mock HR service latency for endpoints that depend on it.
+- Increased memory usage when multiple application workers load separate model instances.
+
+### Observed Outcome
+
+The API handled all 100 simultaneous attendance prediction requests successfully, with zero failures.
+
+The test did not measure CPU or memory consumption and covered only one prediction endpoint. Therefore, sustained capacity and the first actual bottleneck remain unverified.
+
+### Evidence
+
+See `reports/day17/load_test_results.txt`.
