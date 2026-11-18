@@ -288,3 +288,24 @@ The test did not measure CPU or memory consumption and covered only one predicti
 ### Evidence
 
 See `reports/day17/load_test_results.txt`.
+
+
+## Live Deployment
+
+**Hosting:** Railway
+
+### Application URLs
+
+| Resource | URL |
+|---|---|
+| API Base URL | https://cortexhr-production-fe1f8528.up.railway.app |
+| Attendance Demo | https://cortexhr-production-fe1f8528.up.railway.app/demo |
+| API Health | https://cortexhr-production-fe1f8528.up.railway.app/v1/health |
+| API Documentation | https://cortexhr-production-fe1f8528.up.railway.app/docs |
+
+### How to use
+
+1. Open the Attendance Demo URL.
+2. Enter employee attendance details.
+3. Click Analyze Attendance.
+4. View the anomaly prediction and explanation.
