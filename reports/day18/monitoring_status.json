@@ -1,0 +1,144 @@
+{
+    "status": "ALERT",
+    "checked_at_utc": "2026-11-18T10:43:29.829207+00:00",
+    "psi_features": [
+        {
+            "feature": "months_since_last_raise",
+            "psi": 3.834630612398016,
+            "status": "ALERT",
+            "reference_missing_pct": 0.0,
+            "scoring_missing_pct": 0.0,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "attendance_rate_3m",
+            "psi": 1.4670486374999536,
+            "status": "ALERT",
+            "reference_missing_pct": 0.0,
+            "scoring_missing_pct": 0.0,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "tenure_months",
+            "psi": 0.2086187351079975,
+            "status": "WATCH",
+            "reference_missing_pct": 0.0,
+            "scoring_missing_pct": 0.0,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "unpaid_leave_days_6m",
+            "psi": 0.1508473563539306,
+            "status": "WATCH",
+            "reference_missing_pct": 0.0,
+            "scoring_missing_pct": 0.0,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "comp_ratio",
+            "psi": 0.10382246463724369,
+            "status": "WATCH",
+            "reference_missing_pct": 0.0,
+            "scoring_missing_pct": 0.0,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "last_engagement_score",
+            "psi": 0.05693288450453223,
+            "status": "OK",
+            "reference_missing_pct": 22.1,
+            "scoring_missing_pct": 16.98,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "total_experience_years",
+            "psi": 0.05095206643305521,
+            "status": "OK",
+            "reference_missing_pct": 0.0,
+            "scoring_missing_pct": 0.0,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        },
+        {
+            "feature": "last_performance_rating",
+            "psi": 0.03354459078525496,
+            "status": "OK",
+            "reference_missing_pct": 7.62,
+            "scoring_missing_pct": 22.56,
+            "reference_rows": 2389,
+            "scoring_rows": 430
+        }
+    ],
+    "twin_resume": {
+        "pairs_tested": 25,
+        "jobs_compared": 10,
+        "total_comparisons": 250,
+        "overall_average_gap": 0.0,
+        "maximum_gap": 0.0,
+        "pairs_with_nonzero_gap": 0
+    },
+    "pay_gap": {
+        "test_records": 587,
+        "gender": {
+            "actual_gap": 151185.37190082646,
+            "predicted_gap": 163423.30371108255,
+            "group_averages": [
+                {
+                    "Group": "Female",
+                    "Employees": 242,
+                    "Actual Average Salary": 847413.3719008265,
+                    "Predicted Average Salary": 859906.6000562048
+                },
+                {
+                    "Group": "Male",
+                    "Employees": 337,
+                    "Actual Average Salary": 839156.2255192879,
+                    "Predicted Average Salary": 840229.5801988251
+                },
+                {
+                    "Group": "Other",
+                    "Employees": 8,
+                    "Actual Average Salary": 696228.0,
+                    "Predicted Average Salary": 696483.2963451223
+                }
+            ]
+        },
+        "career_gap": {
+            "actual_gap": 39208.687818434555,
+            "predicted_gap": 70711.03898489615,
+            "group_averages": [
+                {
+                    "Group": "Long gap (over 12 months)",
+                    "Employees": 28,
+                    "Actual Average Salary": 830076.0,
+                    "Predicted Average Salary": 889745.6969905257
+                },
+                {
+                    "Group": "No gap",
+                    "Employees": 508,
+                    "Actual Average Salary": 844717.3937007874,
+                    "Predicted Average Salary": 846738.1595223321
+                },
+                {
+                    "Group": "Short gap (3-12 months)",
+                    "Employees": 51,
+                    "Actual Average Salary": 805508.7058823529,
+                    "Predicted Average Salary": 819034.6580056295
+                }
+            ]
+        }
+    },
+    "fairness_interpretation": "Fairness gaps are review indicators, not proof of discrimination. No automatic group-based salary adjustments are made.",
+    "recommended_action_plan": [
+        "Identify the features with PSI above 0.25 and verify the data pipeline.",
+        "Check for changes in employee populations, collection methods, and missing values.",
+        "Ask HR and model owners to review affected predictions and fairness results.",
+        "Document the investigation, consider retraining or recalibration, and rerun validation before release."
+    ]
+}

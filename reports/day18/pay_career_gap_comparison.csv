@@ -1,0 +1,4 @@
+Group,Employees,Actual Average Salary,Predicted Average Salary
+Long gap (over 12 months),28,830076.0,889745.6969905257
+No gap,508,844717.3937007874,846738.1595223321
+Short gap (3-12 months),51,805508.7058823529,819034.6580056295

@@ -1,0 +1,9 @@
+feature,psi,status,reference_missing_pct,scoring_missing_pct,reference_rows,scoring_rows
+months_since_last_raise,3.834630612398016,ALERT,0.0,0.0,2389,430
+attendance_rate_3m,1.4670486374999536,ALERT,0.0,0.0,2389,430
+tenure_months,0.2086187351079975,WATCH,0.0,0.0,2389,430
+unpaid_leave_days_6m,0.1508473563539306,WATCH,0.0,0.0,2389,430
+comp_ratio,0.10382246463724369,WATCH,0.0,0.0,2389,430
+last_engagement_score,0.05693288450453223,OK,22.1,16.98,2389,430
+total_experience_years,0.05095206643305521,OK,0.0,0.0,2389,430
+last_performance_rating,0.03354459078525496,OK,7.62,22.56,2389,430

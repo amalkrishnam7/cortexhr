@@ -1,4 +1,5 @@
 import os
+import json
 from contextlib import asynccontextmanager
 from pathlib import Path
 import math
@@ -651,6 +652,37 @@ def format_hr_reply(intent: str, result: dict, slots: dict):
 @app.get("/v1/health")
 def health():
     return {"status": "ok", "service": "cortexhr"}
+
+
+# ---------- Task 18: Monitoring status endpoint ----------
+
+@app.get("/v1/monitoring")
+def get_monitoring_status():
+    status_path = (
+        PROJECT_ROOT
+        / "reports"
+        / "day18"
+        / "monitoring_status.json"
+    )
+
+    if not status_path.exists():
+        raise HTTPException(
+            status_code=503,
+            detail="Monitoring report is not available yet."
+        )
+
+    try:
+        with status_path.open("r", encoding="utf-8") as file:
+            monitoring_data = json.load(file)
+
+        return monitoring_data
+
+    except (json.JSONDecodeError, OSError):
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to read the monitoring report."
+        )
+
 
 
 # ---------- Shared model-scoring function ----------
