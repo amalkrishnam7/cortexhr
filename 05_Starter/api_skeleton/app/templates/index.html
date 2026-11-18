@@ -1,290 +1,182 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CortexHR | AI Workforce Intelligence</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #f3f5fa;
-            color: #202b42;
-            padding: 30px 16px;
-        }
-
-        .container {
-            max-width: 850px;
-            margin: auto;
-        }
-
-        header {
-            background: #172554;
-            color: white;
-            padding: 30px;
-            border-radius: 14px;
-            margin-bottom: 25px;
-        }
-
-        header h1 {
-            font-size: 30px;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            color: #cbd5e1;
-            line-height: 1.6;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 14px;
-            margin-bottom: 20px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-        }
-
-        h2 {
-            font-size: 20px;
-            margin-bottom: 20px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-        }
-
-        label {
-            display: block;
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 22px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        #result {
-            display: none;
-            line-height: 1.8;
-        }
-
-        .status {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 12px;
-        }
-
-        .safe {
-            color: #15803d;
-        }
-
-        .warning {
-            color: #dc2626;
-        }
-
-        .error {
-            color: #dc2626;
-            margin-top: 15px;
-        }
-
-        footer {
-            text-align: center;
-            color: #64748b;
-            font-size: 13px;
-            padding: 15px;
-        }
-
-        @media(max-width: 600px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-
-            header h1 {
-                font-size: 24px;
-            }
-        }
-    </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CortexHR · Workforce Intelligence</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#778197;--line:#e8ecf3;--nav:#111a2d;--nav2:#1c2942;--blue:#5277f7;--blue2:#eaf0ff;--green:#15966b;--amber:#c88718;--red:#d84b59;--shadow:0 8px 28px rgba(25,39,69,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}aside{background:var(--nav);color:#d8e0ef;padding:24px 16px;display:flex;flex-direction:column;gap:28px;min-height:100vh;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:0 10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7190ff,#4058d9);display:grid;place-items:center;color:white;font-weight:800;font-size:18px}.brand b{font-size:17px;color:#fff;letter-spacing:.2px}.brand small{display:block;color:#8f9bb1;font-size:11px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#71809a;padding:0 12px;margin:8px 0}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aebbd0;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;transition:.15s}.nav button:hover{background:#1a2740;color:white}.nav button.active{background:#26395f;color:#fff;box-shadow:inset 3px 0 #7893ff}.ico{width:19px;text-align:center;font-size:16px}.side-foot{margin-top:auto;border-top:1px solid #29354b;padding:16px 10px 0;color:#8592a8;font-size:11px}.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;gap:18px;position:sticky;top:0;z-index:5}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:var(--ink);font-size:14px;margin-left:8px}.top-actions{display:flex;align-items:center;gap:12px}.api-pill{display:flex;align-items:center;gap:7px;background:#f2f5fa;border:1px solid var(--line);padding:7px 10px;border-radius:30px;font-size:11px;color:#59657a}.dot{width:7px;height:7px;border-radius:50%;background:#a6afbd}.dot.ok{background:#19a879}.dot.bad{background:#d84b59}.user-chip{border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:150px;font-size:12px}.content{padding:30px 34px 48px;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}.eyebrow{color:var(--blue);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:1.4px}.page h1{font-size:26px;letter-spacing:-.7px;margin:5px 0 4px}.sub{color:var(--muted);margin:0}.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:650;box-shadow:0 4px 10px #5277f733}.btn:hover{filter:brightness(.96)}.btn.secondary{background:#fff;color:#40506b;border:1px solid var(--line);box-shadow:none}.btn:disabled{opacity:.55;cursor:wait}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);min-width:0}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:27px;font-weight:750;letter-spacing:-.8px;margin:7px 0 2px}.stat-note{font-size:11px;color:var(--muted)}.stat-icon{float:right;width:34px;height:34px;border-radius:10px;background:var(--blue2);display:grid;place-items:center}.two{grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card h2{font-size:15px;margin:0 0 4px}.card .hint{font-size:12px;color:var(--muted);margin:0 0 17px}.section-title{font-size:14px;font-weight:700;margin:0 0 14px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:700;color:#59657a;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe5ee;background:#fff;border-radius:8px;padding:10px 11px;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8299ff;box-shadow:0 0 0 3px #5277f71a}.field textarea{min-height:110px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}.actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}.result{margin-top:18px;border:1px solid var(--line);border-radius:11px;padding:14px;background:#fafbfe;display:none;overflow:auto}.result.show{display:block}.result pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#36435a;margin:8px 0 0}.notice{padding:12px 14px;border-radius:10px;background:#f3f6fc;color:#52617a;font-size:12px;border:1px solid var(--line);margin-bottom:16px}.notice.warn{background:#fff8e9;color:#865c16;border-color:#f4e3bd}.badge{display:inline-flex;align-items:center;border-radius:30px;padding:4px 9px;font-size:10px;font-weight:750;background:#eef2f7;color:#536078}.badge.ok{background:#e8f7f1;color:#13815d}.badge.watch{background:#fff5df;color:#a66c0c}.badge.alert{background:#ffedef;color:#c53c4b}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#7c879b;font-size:10px;text-transform:uppercase;letter-spacing:.6px;background:#fafbfe}th,td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td{color:#39465c}.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.bars{display:grid;gap:13px}.bar-row{display:grid;grid-template-columns:125px 1fr 42px;align-items:center;gap:10px;font-size:11px;color:#68748a}.bar{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6e8bff,#4d68e8);border-radius:20px}.endpoint{font:11px ui-monospace,monospace;background:#f2f5fa;padding:3px 6px;border-radius:5px;color:#52617a}.loading{color:var(--blue);font-size:12px}.error-text{color:var(--red)}.mobile-menu{display:none;border:0;background:#f1f4fa;border-radius:8px;padding:8px}.hidden{display:none!important}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}aside{position:fixed;left:-260px;z-index:20;width:250px;transition:left .2s;box-shadow:10px 0 30px #0002}aside.open{left:0}.mobile-menu{display:inline-block}.topbar{padding:0 16px;height:66px}.content{padding:22px 16px 36px}.page-head{display:block}.page-head .btn{margin-top:14px}.top-actions{gap:6px}.user-chip{width:115px}.api-pill{display:none}}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr;gap:10px}.card{padding:15px}.stat-value{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.page h1{font-size:23px}}
+</style>
 </head>
-
 <body>
-<div class="container">
+<div class="shell">
+<aside id="sidebar">
+  <div class="brand"><div class="logo">C</div><div><b>CortexHR</b><small>WORKFORCE INTELLIGENCE</small></div></div>
+  <div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" id="nav">
+      <button class="active" data-page="overview"><span class="ico">▦</span>Overview</button>
+      <button data-page="attendance"><span class="ico">◷</span>Attendance anomalies</button>
+      <button data-page="payroll"><span class="ico">₹</span>Payroll anomalies</button>
+      <button data-page="attrition"><span class="ico">↗</span>Attrition risk</button>
+      <button data-page="payband"><span class="ico">▤</span>Fair pay recommendation</button>
+      <button data-page="resume"><span class="ico">♙</span>Resume ranking</button>
+      <button data-page="forecast"><span class="ico">⌁</span>Workforce forecast</button>
+      <button data-page="chat"><span class="ico">◌</span>HR assistant</button>
+      <button data-page="monitoring"><span class="ico">◎</span>Model monitoring</button>
+    </nav>
+  </div>
+  <div class="side-foot">CortexHR AI · Demo workspace<br>Predictions are advisory and require appropriate HR review.</div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="crumb">Workspace / <strong id="crumb">Overview</strong></div></div></div>
+  <div class="top-actions"><div class="api-pill"><i class="dot" id="apiDot"></i><span id="apiLabel">Checking API…</span></div><input id="demoUser" class="user-chip" value="DEMO-001" aria-label="X-Demo-User employee ID" title="Sent as X-Demo-User for protected HR routes"></div>
+</header>
+<div class="content">
+<section class="page active" id="page-overview">
+ <div class="page-head"><div><div class="eyebrow">Workforce intelligence</div><h1>Good day. Welcome to CortexHR.</h1><p class="sub">A unified view of your AI-assisted HR analytics and model services.</p></div><button class="btn secondary" id="refreshOverview">↻ Refresh API status</button></div>
+ <div class="grid stats">
+  <div class="card"><span class="stat-icon">◷</span><div class="stat-label">Attendance detector</div><div class="stat-value" id="healthAttendance">—</div><div class="stat-note">/v1/anomaly/attendance</div></div>
+  <div class="card"><span class="stat-icon">₹</span><div class="stat-label">Payroll detector</div><div class="stat-value" id="healthPayroll">—</div><div class="stat-note">/v1/anomaly/payroll</div></div>
+  <div class="card"><span class="stat-icon">◎</span><div class="stat-label">Monitoring status</div><div class="stat-value" id="healthMonitor">—</div><div class="stat-note">Latest scheduled model checks</div></div>
+  <div class="card"><span class="stat-icon">⌁</span><div class="stat-label">API service</div><div class="stat-value" id="healthApi">—</div><div class="stat-note">Railway deployment health</div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><h2>Analytics workspace</h2><p class="hint">Choose a module from the sidebar to run a live request against the deployed API.</p><div class="bars">
+   <div class="bar-row"><span>Attendance</span><div class="bar"><i style="width:100%"></i></div><span>Live</span></div>
+   <div class="bar-row"><span>Payroll</span><div class="bar"><i style="width:100%"></i></div><span>Live</span></div>
+   <div class="bar-row"><span>Attrition</span><div class="bar"><i style="width:100%"></i></div><span>Live</span></div>
+   <div class="bar-row"><span>Fair pay</span><div class="bar"><i style="width:100%"></i></div><span>Live</span></div>
+   <div class="bar-row"><span>Resume ranking</span><div class="bar"><i style="width:100%"></i></div><span>Live</span></div>
+   <div class="bar-row"><span>Forecast</span><div class="bar"><i style="width:100%"></i></div><span>Live</span></div>
+  </div></div>
+  <div class="card"><h2>Connection & access</h2><p class="hint">This page is served by the CortexHR API. Requests use the current origin.</p>
+   <p style="margin:12px 0"><span class="endpoint">API base</span> <span id="apiBaseText">same origin</span></p>
+   <p style="margin:12px 0"><span class="endpoint">Auth header</span> X-Demo-User</p>
+   <p style="margin:12px 0;color:#788398;font-size:12px">Some endpoints require an authenticated demo employee. Pay-band, resume ranking and forecasts are restricted to HR or ADMIN by the backend.</p>
+   <div class="notice">Use the employee ID field in the top bar for protected requests. The backend remains the authority for permissions.</div>
+  </div>
+ </div>
+</section>
 
-    <header>
-        <h1>CortexHR</h1>
-        <p>AI-powered workforce intelligence and attendance anomaly detection.</p>
-    </header>
+<section class="page" id="page-attendance">
+ <div class="page-head"><div><div class="eyebrow">Anomaly detection</div><h1>Attendance anomalies</h1><p class="sub">Score one attendance record using the deployed Isolation Forest detector.</p></div></div>
+ <div class="card"><h2>Attendance record</h2><p class="hint"><span class="endpoint">POST /v1/anomaly/attendance</span> · No authentication header required</p>
+ <form id="attendanceForm"><div class="form-grid">
+  <div class="field"><label>Employee ID</label><input name="employee_id" value="DEMO-001" required maxlength="100"></div>
+  <div class="field"><label>Scheduled days</label><input name="scheduled_days" type="number" min="0" value="22" required></div>
+  <div class="field"><label>Present days</label><input name="present_days" type="number" min="0" value="20" required></div>
+  <div class="field"><label>WFH days</label><input name="wfh_days" type="number" min="0" value="2"></div>
+  <div class="field"><label>Unpaid half-days</label><input name="half_days_unpaid" type="number" min="0" value="0"></div>
+  <div class="field"><label>Paid leave days</label><input name="paid_leave_days" type="number" min="0" value="0"></div>
+  <div class="field"><label>Unpaid absence days</label><input name="unpaid_absence_days" type="number" min="0" value="0"></div>
+  <div class="field"><label>Longest unpaid streak (days)</label><input name="longest_unpaid_streak_days" type="number" min="0" value="0"></div>
+  <div class="field"><label>Late arrivals</label><input name="late_arrivals" type="number" min="0" value="1"></div>
+  <div class="field"><label>Average hours worked</label><input name="avg_hours_worked" type="number" min="0" max="24" step=".1" value="8" required></div>
+  <div class="field"><label>Overtime hours</label><input name="overtime_hours" type="number" min="0" step=".1" value="2"></div>
+  <div class="field"><label>Attendance rate (0–1)</label><input name="attendance_rate" type="number" min="0" max="1" step=".01" value=".91" required></div>
+ </div><div class="actions"><button class="btn" type="submit">Analyze attendance</button><button class="btn secondary" type="reset">Reset</button></div></form><div class="result" id="attendanceResult"></div></div>
+</section>
 
-    <div class="card">
-        <h2>Attendance Anomaly Detection</h2>
+<section class="page" id="page-payroll">
+ <div class="page-head"><div><div class="eyebrow">Anomaly detection</div><h1>Payroll anomalies</h1><p class="sub">Submit a payroll record or a batch using the model's feature dictionary.</p></div></div>
+ <div class="grid two">
+  <div class="card"><h2>Single payroll record</h2><p class="hint"><span class="endpoint">POST /v1/anomaly/payroll</span></p>
+   <form id="payrollForm"><div class="form-grid">
+    <div class="field"><label>Employee ID</label><input name="employee_id" value="DEMO-001" required></div>
+    <div class="field"><label>Record ID</label><input name="record_id" value="PAY-2026-001" required></div>
+    <div class="field"><label>Period</label><input name="period" value="2026-11" required></div>
+    <div class="field full"><label>Numeric model features (JSON object)</label><textarea name="features" required spellcheck="false" placeholder='{"feature_name": 123.4}'>{}</textarea></div>
+   </div><div class="notice warn">The API accepts a non-empty dictionary of finite numeric features. The exact required feature names are enforced by the loaded model and returned in a 422 error if missing.</div><div class="actions"><button class="btn">Analyze payroll</button></div></form><div class="result" id="payrollResult"></div>
+  </div>
+  <div class="card"><h2>Batch payroll records</h2><p class="hint"><span class="endpoint">POST /v1/anomaly/payroll/batch</span> · 1–100 records</p>
+   <form id="payrollBatchForm"><div class="field"><label>Records JSON array</label><textarea name="records" spellcheck="false" style="min-height:260px" required>[{"employee_id":"DEMO-001","record_id":"PAY-2026-001","period":"2026-11","features":{}}]</textarea></div><div class="actions"><button class="btn">Analyze batch</button></div></form><div class="result" id="payrollBatchResult"></div>
+  </div>
+ </div>
+</section>
 
-        <form id="predictionForm">
+<section class="page" id="page-attrition">
+ <div class="page-head"><div><div class="eyebrow">Retention intelligence</div><h1>Attrition risk</h1><p class="sub">Retrieve the existing verified 12-month attrition risk snapshot.</p></div></div>
+ <div class="card"><h2>Employee risk lookup</h2><p class="hint"><span class="endpoint">GET /v1/attrition/risk/{employee_id}</span> · Requires X-Demo-User</p><form id="attritionForm"><div class="form-grid"><div class="field"><label>Employee ID to look up</label><input name="employee_id" required value="DEMO-001"></div></div><div class="actions"><button class="btn">Get attrition risk</button></div></form><div class="result" id="attritionResult"></div></div>
+</section>
 
-            <div class="grid">
+<section class="page" id="page-payband">
+ <div class="page-head"><div><div class="eyebrow">Compensation analytics</div><h1>Fair pay recommendation</h1><p class="sub">Generate an advisory pay-band recommendation. HR review is mandatory.</p></div></div>
+ <div class="notice warn">Restricted to HR or ADMIN. The backend checks the X-Demo-User role. Recommendations are advisory and do not make salary decisions.</div>
+ <div class="card"><h2>Candidate and salary band</h2><p class="hint"><span class="endpoint">POST /v1/pay-band/recommendation</span></p><form id="paybandForm"><div class="form-grid">
+  <div class="field"><label>Hire ID</label><input name="hire_id" value="HIRE-DEMO-001" required></div><div class="field"><label>Role ID</label><input name="role_id" value="ROLE-001" required></div>
+  <div class="field"><label>Job level</label><input name="job_level" type="number" min="1" value="2" required></div><div class="field"><label>Department ID</label><input name="department_id" value="DEPT-001" required></div>
+  <div class="field"><label>Band minimum (₹)</label><input name="band_min_2026" type="number" min=".01" step=".01" value="500000" required></div><div class="field"><label>Band midpoint (₹)</label><input name="band_mid_2026" type="number" min=".01" step=".01" value="700000" required></div>
+  <div class="field"><label>Band maximum (₹)</label><input name="band_max_2026" type="number" min=".01" step=".01" value="900000" required></div><div class="field"><label>Prior experience (years)</label><input name="prior_experience_years" type="number" min="0" step=".1" value="2" required></div>
+  <div class="field"><label>Skills count</label><input name="skills_count" type="number" min="0" value="8" required></div><div class="field"><label>Market index</label><input name="market_index" type="number" min="0" step=".01" value="1" required></div>
+  <div class="field full"><label>Work location</label><input name="work_location" value="Kerala" required></div>
+ </div><div class="actions"><button class="btn">Recommend pay band</button></div></form><div class="result" id="paybandResult"></div></div>
+</section>
 
-                <div>
-                    <label>Employee ID</label>
-                    <input id="employee_id" value="DEMO-001" required>
-                </div>
+<section class="page" id="page-resume">
+ <div class="page-head"><div><div class="eyebrow">Talent acquisition</div><h1>Resume ranking</h1><p class="sub">Rank the available resume dataset against a selected job description.</p></div></div>
+ <div class="notice warn">Restricted to HR or ADMIN. Ranking is decision support, not an automatic hiring decision. Review candidates fairly and independently.</div>
+ <div class="card"><h2>Rank candidates</h2><p class="hint"><span class="endpoint">POST /v1/resume/rank</span></p><form id="resumeForm"><div class="form-grid"><div class="field"><label>Job ID</label><input name="job_id" required placeholder="Enter an existing job_id"></div><div class="field"><label>Top candidates (1–50)</label><input name="top_k" type="number" min="1" max="50" value="10" required></div></div><div class="actions"><button class="btn">Rank resumes</button></div></form><div class="result" id="resumeResult"></div></div>
+</section>
 
-                <div>
-                    <label>Scheduled Days</label>
-                    <input id="scheduled_days" type="number" value="22" min="0" required>
-                </div>
+<section class="page" id="page-forecast">
+ <div class="page-head"><div><div class="eyebrow">Planning & analytics</div><h1>Workforce forecast</h1><p class="sub">View the stored six-month forecast for an optional metric and department.</p></div></div>
+ <div class="notice warn">Restricted to HR or ADMIN. The endpoint returns stored forecast records and may return 404 when filters have no matches.</div>
+ <div class="card"><h2>Forecast filters</h2><p class="hint"><span class="endpoint">GET /v1/forecast</span></p><form id="forecastForm"><div class="form-grid"><div class="field"><label>Metric (optional)</label><input name="metric" placeholder="Leave blank for all metrics"></div><div class="field"><label>Department ID (optional)</label><input name="department_id" placeholder="Leave blank for all departments"></div></div><div class="actions"><button class="btn">Load forecast</button></div></form><div class="result" id="forecastResult"></div></div>
+</section>
 
-                <div>
-                    <label>Present Days</label>
-                    <input id="present_days" type="number" value="20" min="0" required>
-                </div>
+<section class="page" id="page-chat">
+ <div class="page-head"><div><div class="eyebrow">HR support</div><h1>HR assistant</h1><p class="sub">Ask a supported HR question using the authenticated chatbot service.</p></div></div>
+ <div class="grid two">
+  <div class="card"><h2>Conversation</h2><p class="hint"><span class="endpoint">POST /v1/chat</span> · Requires X-Demo-User</p><div id="chatLog" style="min-height:180px;max-height:390px;overflow:auto;background:#fafbfe;border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:14px"><div style="color:#8993a5;font-size:12px">Start a conversation. The assistant only responds using supported services and approved HR information.</div></div><form id="chatForm"><div class="field"><label>Your message</label><textarea name="message" required placeholder="e.g. What is the leave policy?"></textarea></div><div class="actions"><button class="btn">Send message</button><button class="btn secondary" type="button" id="clearChat">Clear chat</button></div></form></div>
+  <div class="card"><h2>Session details</h2><p class="hint">A session ID keeps short follow-ups connected on the API.</p><p style="font-size:11px;color:#7c879b">SESSION ID</p><code id="sessionId" style="font-size:12px;overflow-wrap:anywhere"></code><div class="notice" style="margin-top:18px">The demo user is authenticated by the API. The user role is determined by the backend, not by a role selector in this dashboard.</div></div>
+ </div>
+</section>
 
-                <div>
-                    <label>Average Hours Worked</label>
-                    <input id="avg_hours_worked" type="number" value="8" min="0" max="24" step="0.1" required>
-                </div>
-
-                <div>
-                    <label>Attendance Rate (0 to 1)</label>
-                    <input id="attendance_rate" type="number" value="0.91" min="0" max="1" step="0.01" required>
-                </div>
-
-                <div>
-                    <label>Late Arrivals</label>
-                    <input id="late_arrivals" type="number" value="1" min="0">
-                </div>
-
-                <div>
-                    <label>Unpaid Absence Days</label>
-                    <input id="unpaid_absence_days" type="number" value="0" min="0">
-                </div>
-
-                <div>
-                    <label>Overtime Hours</label>
-                    <input id="overtime_hours" type="number" value="2" min="0" step="0.1">
-                </div>
-
-            </div>
-
-            <button id="submitButton" type="submit">
-                Analyze Attendance
-            </button>
-
-        </form>
-    </div>
-
-    <div class="card" id="result">
-        <h2>AI Prediction Result</h2>
-        <div id="resultContent"></div>
-    </div>
-
-    <footer>
-        CortexHR AI Workforce Intelligence | Demonstration System
-    </footer>
-
+<section class="page" id="page-monitoring">
+ <div class="page-head"><div><div class="eyebrow">Model governance</div><h1>Model monitoring</h1><p class="sub">Inspect the latest scheduled PSI drift and fairness audit status.</p></div><button class="btn secondary" id="refreshMonitoring">↻ Refresh report</button></div>
+ <div class="card"><h2>Latest monitoring report</h2><p class="hint"><span class="endpoint">GET /v1/monitoring</span></p><div id="monitorSummary" class="empty">Loading monitoring status…</div><div id="monitorDetails"></div></div>
+</section>
 </div>
-
+</main>
+</div>
 <script>
-    const form = document.getElementById("predictionForm");
-    const button = document.getElementById("submitButton");
-    const result = document.getElementById("result");
-    const resultContent = document.getElementById("resultContent");
-
-    form.addEventListener("submit", async function(event) {
-        event.preventDefault();
-
-        button.disabled = true;
-        button.textContent = "Analyzing...";
-        result.style.display = "none";
-
-        const getNumber = id =>
-            Number(document.getElementById(id).value || 0);
-
-        const payload = {
-            employee_id: document.getElementById("employee_id").value,
-            scheduled_days: getNumber("scheduled_days"),
-            present_days: getNumber("present_days"),
-            avg_hours_worked: getNumber("avg_hours_worked"),
-            attendance_rate: getNumber("attendance_rate"),
-            late_arrivals: getNumber("late_arrivals"),
-            unpaid_absence_days: getNumber("unpaid_absence_days"),
-            overtime_hours: getNumber("overtime_hours")
-        };
-
-        try {
-            const response = await fetch("/v1/anomaly/attendance", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(payload)
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(JSON.stringify(data.detail || data));
-            }
-
-            const flagged = data.flagged;
-
-            resultContent.innerHTML = `
-                <div class="status ${flagged ? "warning" : "safe"}">
-                    ${flagged ? "⚠ Anomaly Detected" : "✓ No Anomaly Detected"}
-                </div>
-
-                <p><strong>Anomaly Score:</strong> ${Number(data.anomaly_score).toFixed(4)}</p>
-                <p><strong>Reason Code:</strong> ${data.reason_code}</p>
-                <p><strong>Explanation:</strong> ${data.reason_text}</p>
-                <p><strong>Model Version:</strong> ${data.model_version}</p>
-            `;
-
-            result.style.display = "block";
-
-        } catch (error) {
-            resultContent.innerHTML =
-                `<p class="error">Prediction failed: ${error.message}</p>`;
-            result.style.display = "block";
-
-        } finally {
-            button.disabled = false;
-            button.textContent = "Analyze Attendance";
-        }
-    });
+(() => {
+ const $ = (s,root=document)=>root.querySelector(s);
+ const $$ = (s,root=document)=>Array.from(root.querySelectorAll(s));
+ const apiBase = ""; // /demo is served by the API; relative requests preserve the deployed origin.
+ const headers = (json=true) => {const h={"X-Demo-User":$("#demoUser").value.trim()};if(json)h["Content-Type"]="application/json";return h;};
+ const pages={overview:"Overview",attendance:"Attendance anomalies",payroll:"Payroll anomalies",attrition:"Attrition risk",payband:"Fair pay recommendation",resume:"Resume ranking",forecast:"Workforce forecast",chat:"HR assistant",monitoring:"Model monitoring"};
+ function navigate(name){$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#crumb").textContent=pages[name]||"Overview";$("#sidebar").classList.remove("open");if(name==="monitoring")loadMonitoring();if(name==="overview")checkHealth();}
+ $$("#nav button").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+ $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+ function show(id,data,error=false){const el=$("#"+id);el.classList.add("show");el.innerHTML="";if(error){const p=document.createElement("p");p.className="error-text";p.textContent=typeof data==="string"?data:JSON.stringify(data);el.append(p);return;}const pre=document.createElement("pre");pre.textContent=JSON.stringify(data,null,2);el.append(pre);}
+ async function request(path,options={}){const res=await fetch(apiBase+path,options);let data;const raw=await res.text();try{data=raw?JSON.parse(raw):null}catch{data=raw;}if(!res.ok){let msg=data?.detail??data??`HTTP ${res.status}`;throw new Error(typeof msg==="string"?msg:JSON.stringify(msg));}return data;}
+ function formObj(form){const fd=new FormData(form),o={};for(const [k,v] of fd.entries())o[k]=v;return o;}
+ function num(o,keys){keys.forEach(k=>o[k]=Number(o[k]));return o;}
+ function bindForm(id,resultId,build,path,method="POST",auth=true){$("#"+id).addEventListener("submit",async e=>{e.preventDefault();const btn=$("button[type=submit]",e.currentTarget)||$("button:not([type])",e.currentTarget);if(btn){btn.disabled=true;btn.textContent="Working…";}try{const payload=build(formObj(e.currentTarget));const opts={method,headers:headers(method!=="GET")};if(method!=="GET")opts.body=JSON.stringify(payload);const data=await request(path(payload),opts);show(resultId,data);}catch(err){show(resultId,err.message,true);}finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||"Submit";}}});}
+ // Keep button labels stable after a request.
+ $$("form .btn").forEach(b=>b.dataset.label=b.textContent.trim());
+ bindForm("attendanceForm","attendanceResult",o=>num(o,["scheduled_days","present_days","wfh_days","half_days_unpaid","paid_leave_days","unpaid_absence_days","longest_unpaid_streak_days","late_arrivals","avg_hours_worked","overtime_hours","attendance_rate"]),()=>"/v1/anomaly/attendance");
+ bindForm("payrollForm","payrollResult",o=>({...o,features:JSON.parse(o.features)}),()=>"/v1/anomaly/payroll");
+ bindForm("payrollBatchForm","payrollBatchResult",o=>({records:JSON.parse(o.records)}),()=>"/v1/anomaly/payroll/batch");
+ bindForm("attritionForm","attritionResult",o=>o, o=>"/v1/attrition/risk/"+encodeURIComponent(o.employee_id),"GET");
+ bindForm("paybandForm","paybandResult",o=>num(o,["job_level","band_min_2026","band_mid_2026","band_max_2026","prior_experience_years","skills_count","market_index"]),()=>"/v1/pay-band/recommendation");
+ bindForm("resumeForm","resumeResult",o=>num(o,["top_k"]),()=>"/v1/resume/rank");
+ $("#forecastForm").addEventListener("submit",async e=>{e.preventDefault();const o=formObj(e.currentTarget),q=new URLSearchParams();if(o.metric.trim())q.set("metric",o.metric.trim());if(o.department_id.trim())q.set("department_id",o.department_id.trim());try{show("forecastResult",await request("/v1/forecast"+(q.size?"?"+q:""),{headers:headers(false)}));}catch(err){show("forecastResult",err.message,true);}});
+ async function checkHealth(){try{const h=await request("/v1/health");$("#apiDot").className="dot ok";$("#apiLabel").textContent="Railway API connected";$("#healthApi").textContent="Online";$("#healthAttendance").textContent="Ready";$("#healthPayroll").textContent="Ready";$("#apiBaseText").textContent=location.origin;}catch(e){$("#apiDot").className="dot bad";$("#apiLabel").textContent="API unavailable";$("#healthApi").textContent="Offline";$("#healthAttendance").textContent="—";$("#healthPayroll").textContent="—";}}
+ async function loadMonitoring(){try{const d=await request("/v1/monitoring");$("#healthMonitor").textContent=d.status||d.overall_status||"Available";$("#monitorSummary").innerHTML="";const badge=document.createElement("span");const st=String(d.status||d.overall_status||"UNKNOWN").toUpperCase();badge.className="badge "+(st==="OK"?"ok":st==="WATCH"?"watch":st==="ALERT"?"alert":"");badge.textContent=st;const p=document.createElement("p");p.style.margin="0 0 12px";p.append("Overall status: ",badge);$("#monitorSummary").append(p);const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#fafbfe;padding:14px;border-radius:9px";pre.textContent=JSON.stringify(d,null,2);$("#monitorDetails").replaceChildren(pre);}catch(e){$("#healthMonitor").textContent="—";$("#monitorSummary").textContent="Monitoring report unavailable: "+e.message;$("#monitorDetails").replaceChildren();}}
+ $("#refreshOverview").addEventListener("click",checkHealth);$("#refreshMonitoring").addEventListener("click",loadMonitoring);
+ // Chat session is intentionally scoped to this page load.
+ const sessionId=(crypto.randomUUID?crypto.randomUUID():("session-"+Date.now()));$("#sessionId").textContent=sessionId;
+ function chatLine(who,msg){const wrap=document.createElement("div");wrap.style.cssText="margin:8px 0;padding:9px 11px;border-radius:9px;background:"+(who==="You"?"#edf2ff":"#fff")+";border:1px solid var(--line)";const b=document.createElement("b");b.textContent=who+" · ";const span=document.createElement("span");span.textContent=msg;wrap.append(b,span);$("#chatLog").append(wrap);$("#chatLog").scrollTop=$("#chatLog").scrollHeight;}
+ $("#chatForm").addEventListener("submit",async e=>{e.preventDefault();const f=formObj(e.currentTarget),btn=$("button[type=submit]",e.currentTarget);chatLine("You",f.message);btn.disabled=true;try{const d=await request("/v1/chat",{method:"POST",headers:headers(),body:JSON.stringify({message:f.message,session_id:sessionId,user_role:"EMPLOYEE"})});chatLine("CortexHR",d.reply+"  [intent: "+d.intent+"]");e.currentTarget.reset();}catch(err){chatLine("Error",err.message);}finally{btn.disabled=false;}});
+ $("#clearChat").addEventListener("click",()=>$("#chatLog").replaceChildren());
+ checkHealth();
+})();
 </script>
-
-</body>
-</html>
+</body></html>
