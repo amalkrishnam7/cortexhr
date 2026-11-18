@@ -12,6 +12,7 @@ from unittest import result
 import joblib   
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.responses import HTMLResponse
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -343,6 +344,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.get("/demo", response_class=HTMLResponse)
+def demo_page():
+    html_path = Path(__file__).parent / "templates" / "index.html"
+
+    return HTMLResponse(
+        content=html_path.read_text(encoding="utf-8")
+    )
 # ---------- Task 10: Session memory ----------
 
 MOCK_HR_URL = os.getenv(

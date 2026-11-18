@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CortexHR | AI Workforce Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            color: #202b42;
+            padding: 30px 16px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #result {
+            display: none;
+            line-height: 1.8;
+        }
+
+        .status {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .safe {
+            color: #15803d;
+        }
+
+        .warning {
+            color: #dc2626;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            padding: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>CortexHR</h1>
+        <p>AI-powered workforce intelligence and attendance anomaly detection.</p>
+    </header>
+
+    <div class="card">
+        <h2>Attendance Anomaly Detection</h2>
+
+        <form id="predictionForm">
+
+            <div class="grid">
+
+                <div>
+                    <label>Employee ID</label>
+                    <input id="employee_id" value="DEMO-001" required>
+                </div>
+
+                <div>
+                    <label>Scheduled Days</label>
+                    <input id="scheduled_days" type="number" value="22" min="0" required>
+                </div>
+
+                <div>
+                    <label>Present Days</label>
+                    <input id="present_days" type="number" value="20" min="0" required>
+                </div>
+
+                <div>
+                    <label>Average Hours Worked</label>
+                    <input id="avg_hours_worked" type="number" value="8" min="0" max="24" step="0.1" required>
+                </div>
+
+                <div>
+                    <label>Attendance Rate (0 to 1)</label>
+                    <input id="attendance_rate" type="number" value="0.91" min="0" max="1" step="0.01" required>
+                </div>
+
+                <div>
+                    <label>Late Arrivals</label>
+                    <input id="late_arrivals" type="number" value="1" min="0">
+                </div>
+
+                <div>
+                    <label>Unpaid Absence Days</label>
+                    <input id="unpaid_absence_days" type="number" value="0" min="0">
+                </div>
+
+                <div>
+                    <label>Overtime Hours</label>
+                    <input id="overtime_hours" type="number" value="2" min="0" step="0.1">
+                </div>
+
+            </div>
+
+            <button id="submitButton" type="submit">
+                Analyze Attendance
+            </button>
+
+        </form>
+    </div>
+
+    <div class="card" id="result">
+        <h2>AI Prediction Result</h2>
+        <div id="resultContent"></div>
+    </div>
+
+    <footer>
+        CortexHR AI Workforce Intelligence | Demonstration System
+    </footer>
+
+</div>
+
+<script>
+    const form = document.getElementById("predictionForm");
+    const button = document.getElementById("submitButton");
+    const result = document.getElementById("result");
+    const resultContent = document.getElementById("resultContent");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+        result.style.display = "none";
+
+        const getNumber = id =>
+            Number(document.getElementById(id).value || 0);
+
+        const payload = {
+            employee_id: document.getElementById("employee_id").value,
+            scheduled_days: getNumber("scheduled_days"),
+            present_days: getNumber("present_days"),
+            avg_hours_worked: getNumber("avg_hours_worked"),
+            attendance_rate: getNumber("attendance_rate"),
+            late_arrivals: getNumber("late_arrivals"),
+            unpaid_absence_days: getNumber("unpaid_absence_days"),
+            overtime_hours: getNumber("overtime_hours")
+        };
+
+        try {
+            const response = await fetch("/v1/anomaly/attendance", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(JSON.stringify(data.detail || data));
+            }
+
+            const flagged = data.flagged;
+
+            resultContent.innerHTML = `
+                <div class="status ${flagged ? "warning" : "safe"}">
+                    ${flagged ? "⚠ Anomaly Detected" : "✓ No Anomaly Detected"}
+                </div>
+
+                <p><strong>Anomaly Score:</strong> ${Number(data.anomaly_score).toFixed(4)}</p>
+                <p><strong>Reason Code:</strong> ${data.reason_code}</p>
+                <p><strong>Explanation:</strong> ${data.reason_text}</p>
+                <p><strong>Model Version:</strong> ${data.model_version}</p>
+            `;
+
+            result.style.display = "block";
+
+        } catch (error) {
+            resultContent.innerHTML =
+                `<p class="error">Prediction failed: ${error.message}</p>`;
+            result.style.display = "block";
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Analyze Attendance";
+        }
+    });
+</script>
+
+</body>
+</html>
