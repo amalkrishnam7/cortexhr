@@ -1,1 +1,1 @@
-Streamlit Deployed: https://cortexhr-amalkrishnam.streamlit.app/
+Streamlit Deployed Console Link: https://cortexhr-amalkrishnam.streamlit.app/
