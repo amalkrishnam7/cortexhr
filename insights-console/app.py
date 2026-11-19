@@ -1,0 +1,676 @@
+
+import json
+import uuid
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from api_client import (
+    APIError,
+    health_check,
+    get_attrition_risk,
+    detect_attendance_anomaly,
+    detect_payroll_anomaly,
+    chat_with_assistant,
+    rank_resumes,
+    get_forecasts,
+)
+
+# ---------------------------------------------------------
+# PAGE CONFIG
+# ---------------------------------------------------------
+st.set_page_config(
+    page_title="CortexHR Insights",
+    page_icon="🧠",
+    layout="wide",
+)
+
+# ---------------------------------------------------------
+# STYLING
+# ---------------------------------------------------------
+st.markdown("""
+<style>
+.block-container {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+.ai-label {
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    background-color: #fff3cd;
+    color: #856404;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------
+# HELPERS
+# ---------------------------------------------------------
+AI_WARNING = "AI-generated, for human review"
+
+
+def show_ai_warning():
+    st.markdown(
+        f'<div class="ai-label">⚠️ {AI_WARNING}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def show_result(data):
+    show_ai_warning()
+    st.json(data)
+
+
+def show_api_error(error):
+    st.error(f"Unable to complete the request: {error}")
+
+
+def initialize_session():
+    if "chat_session_id" not in st.session_state:
+        st.session_state.chat_session_id = str(uuid.uuid4())
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+
+initialize_session()
+
+
+# ---------------------------------------------------------
+# HEADER
+# ---------------------------------------------------------
+st.title("🧠 CortexHR Insights Console")
+st.caption("AI-powered HR insights and decision-support tools")
+
+st.markdown("""
+Explore workforce insights, identify unusual records, interact with the HR
+assistant, evaluate job-related resume matches, and review forecasts.
+""")
+
+# ---------------------------------------------------------
+# SIDEBAR
+# ---------------------------------------------------------
+with st.sidebar:
+    st.header("Settings")
+
+    demo_user = st.text_input(
+        "Demo user",
+        value="EMP-0011",
+        help="Enter a valid demo employee ID.",
+    )
+
+    st.divider()
+
+    st.subheader("API Status")
+
+    try:
+        health = health_check()
+
+        if health.get("status") == "ok":
+            st.success("API Connected")
+        else:
+            st.warning("API responded, but status is unexpected.")
+
+        st.caption(f"Service: {health.get('service', 'Unknown')}")
+
+    except APIError as e:
+        st.error("API unavailable")
+        st.caption(str(e))
+
+    st.divider()
+
+    st.caption(
+        "AI outputs are decision-support information. "
+        "Always review results and use appropriate human judgment."
+    )
+
+
+# ---------------------------------------------------------
+# TABS
+# ---------------------------------------------------------
+tab_risks, tab_anomalies, tab_assistant, tab_resume, tab_forecast = st.tabs(
+    [
+        "🛡️ Risks",
+        "🔎 Anomalies",
+        "💬 Assistant",
+        "📄 Resume Screener",
+        "📈 Forecast",
+    ]
+)
+
+
+# =========================================================
+# TAB 1 - RISKS
+# =========================================================
+with tab_risks:
+    st.header("Employee Attrition Risk")
+    st.write("Retrieve the model's attrition-risk assessment for an employee.")
+
+    with st.form("risk_form"):
+        employee_id = st.text_input("Employee ID")
+        risk_submit = st.form_submit_button("Analyze Risk")
+
+    if risk_submit:
+        if not employee_id.strip():
+            st.warning("Please enter an employee ID.")
+        else:
+            try:
+                with st.spinner("Retrieving risk assessment..."):
+                    result = get_attrition_risk(
+                        employee_id.strip(),
+                        demo_user=demo_user,
+                    )
+
+                show_ai_warning()
+
+                if isinstance(result, dict):
+                    score = result.get("risk_score_12m")
+
+                    if score is not None:
+                        st.metric(
+                            "12-Month Risk Score",
+                            f"{score:.1%}"
+                        )
+
+                    st.subheader("Risk Assessment")
+                    st.write("**Risk Band:**", result.get("risk_band", "N/A"))
+                    st.write("**Employee ID:**", result.get("employee_id", "N/A"))
+
+                    st.subheader("Model Explanations")
+
+                    reasons = [
+                        result.get("top_reason_1"),
+                        result.get("top_reason_2"),
+                        result.get("top_reason_3"),
+                    ]
+
+                    for i, reason in enumerate(reasons, start=1):
+                        if reason:
+                            st.write(f"{i}. {reason}")
+
+                    st.caption(
+                        f"Model version: {result.get('model_version', 'N/A')}"
+                    )
+
+                    with st.expander("View full API response"):
+                        st.json(result)
+
+                else:
+                    st.json(result)
+
+            except APIError as e:
+                show_api_error(e)
+
+
+# =========================================================
+# TAB 2 - ANOMALIES
+# =========================================================
+with tab_anomalies:
+    st.header("Anomaly Detection")
+    st.write("Check attendance or payroll records for unusual patterns.")
+
+    anomaly_type = st.radio(
+        "Choose anomaly type",
+        ["Attendance", "Payroll"],
+        horizontal=True,
+    )
+
+    # -----------------------------------------------------
+    # ATTENDANCE
+    # -----------------------------------------------------
+    if anomaly_type == "Attendance":
+        st.subheader("Attendance Anomaly Analysis")
+
+        with st.form("attendance_form"):
+            emp_id = st.text_input("Employee ID")
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                scheduled_days = st.number_input(
+                    "Scheduled Days",
+                    min_value=0,
+                    max_value=366,
+                    value=22,
+                )
+
+                present_days = st.number_input(
+                    "Present Days",
+                    min_value=0,
+                    max_value=366,
+                    value=22,
+                )
+
+                wfh_days = st.number_input(
+                    "Work From Home Days",
+                    min_value=0,
+                    value=0,
+                )
+
+                paid_leave = st.number_input(
+                    "Paid Leave Days",
+                    min_value=0,
+                    value=0,
+                )
+
+                unpaid_absence = st.number_input(
+                    "Unpaid Absence Days",
+                    min_value=0,
+                    value=0,
+                )
+
+            with col2:
+                half_days = st.number_input(
+                    "Half Days Unpaid",
+                    min_value=0,
+                    value=0,
+                )
+
+                longest_streak = st.number_input(
+                    "Longest Unpaid Streak (Days)",
+                    min_value=0,
+                    value=0,
+                )
+
+                late_arrivals = st.number_input(
+                    "Late Arrivals",
+                    min_value=0,
+                    value=0,
+                )
+
+                avg_hours = st.number_input(
+                    "Average Hours Worked",
+                    min_value=0.0,
+                )
+
+                overtime = st.number_input(
+                    "Overtime Hours",
+                    min_value=0.0,
+                )
+
+            attendance_rate = st.number_input(
+                "Attendance Rate",
+                min_value=0.0,
+                max_value=1.0,
+                value=1.0,
+                step=0.05,
+                help="Enter as decimal. For example, 95% = 0.95",
+            )
+
+            attendance_submit = st.form_submit_button(
+                "Analyze Attendance"
+            )
+
+        if attendance_submit:
+            if not emp_id.strip():
+                st.warning("Please enter an employee ID.")
+            elif present_days > scheduled_days:
+                st.warning("Present days cannot exceed scheduled days.")
+            else:
+                payload = {
+                    "employee_id": emp_id.strip(),
+                    "scheduled_days": int(scheduled_days),
+                    "present_days": int(present_days),
+                    "wfh_days": int(wfh_days),
+                    "half_days_unpaid": int(half_days),
+                    "paid_leave_days": int(paid_leave),
+                    "unpaid_absence_days": int(unpaid_absence),
+                    "longest_unpaid_streak_days": int(longest_streak),
+                    "late_arrivals": int(late_arrivals),
+                    "avg_hours_worked": float(avg_hours),
+                    "overtime_hours": float(overtime),
+                    "attendance_rate": float(attendance_rate),
+                }
+
+                try:
+                    with st.spinner("Analyzing attendance..."):
+                        result = detect_attendance_anomaly(payload)
+
+                    st.subheader("Analysis Result")
+                    show_result(result)
+
+                except APIError as e:
+                    show_api_error(e)
+
+    # -----------------------------------------------------
+    # PAYROLL
+    # -----------------------------------------------------
+    elif anomaly_type == "Payroll":
+        st.subheader("Payroll Anomaly Analysis")
+
+        st.info(
+            "Provide the payroll record details and numerical features "
+            "used by the anomaly model."
+        )
+
+        with st.form("payroll_form"):
+            payroll_employee = st.text_input("Employee ID")
+            record_id = st.text_input("Record ID")
+            period = st.text_input(
+                "Payroll Period",
+                placeholder="2026-01",
+            )
+
+            features_text = st.text_area(
+                "Payroll Features (JSON)",
+                value='{\n  "salary": 50000,\n  "bonus": 0\n}',
+                height=150,
+                help="Enter numeric feature values as a JSON object.",
+            )
+
+            payroll_submit = st.form_submit_button(
+                "Analyze Payroll"
+            )
+
+        if payroll_submit:
+            try:
+                features = json.loads(features_text)
+
+                if not isinstance(features, dict) or not features:
+                    raise ValueError(
+                        "Features must be a non-empty JSON object."
+                    )
+
+                if not all(
+                    isinstance(value, (int, float))
+                    and not isinstance(value, bool)
+                    for value in features.values()
+                ):
+                    raise ValueError(
+                        "All payroll feature values must be numeric."
+                    )
+
+                payload = {
+                    "employee_id": payroll_employee.strip(),
+                    "record_id": record_id.strip(),
+                    "period": period.strip(),
+                    "features": features,
+                }
+
+                if not all(
+                    [payroll_employee.strip(), record_id.strip(), period.strip()]
+                ):
+                    st.warning(
+                        "Please fill in Employee ID, Record ID, and Period."
+                    )
+                else:
+                    with st.spinner("Analyzing payroll..."):
+                        result = detect_payroll_anomaly(payload)
+
+                    st.subheader("Analysis Result")
+                    show_result(result)
+
+            except json.JSONDecodeError:
+                st.error("Invalid JSON. Please correct the payroll features.")
+            except ValueError as e:
+                st.error(str(e))
+            except APIError as e:
+                show_api_error(e)
+
+
+# =========================================================
+# TAB 3 - ASSISTANT
+# =========================================================
+with tab_assistant:
+    st.header("CortexHR AI Assistant")
+    st.write("Ask questions about HR policies, processes, and workforce topics.")
+
+    user_role = st.selectbox(
+        "User role",
+        ["EMPLOYEE", "HR", "MANAGER"],
+    )
+
+    # Display previous chat messages
+    for item in st.session_state.chat_history:
+        with st.chat_message(item["role"]):
+            st.markdown(item["content"])
+
+    message = st.chat_input("Ask CortexHR Assistant...")
+
+    if message:
+        st.session_state.chat_history.append(
+            {"role": "user", "content": message}
+        )
+
+        with st.chat_message("user"):
+            st.markdown(message)
+
+        try:
+            with st.spinner("Assistant is thinking..."):
+                result = chat_with_assistant(
+                    message=message,
+                    session_id=st.session_state.chat_session_id,
+                    user_role=user_role,
+                    demo_user=demo_user,
+                )
+
+            reply = result.get(
+                "reply",
+                "The assistant returned no reply.",
+            )
+
+            with st.chat_message("assistant"):
+                show_ai_warning()
+                st.markdown(reply)
+
+            st.session_state.chat_history.append(
+                {"role": "assistant", "content": reply}
+            )
+
+        except APIError as e:
+            show_api_error(e)
+
+
+# =========================================================
+# TAB 4 - RESUME SCREENER
+# =========================================================
+with tab_resume:
+    st.header("Resume Screener")
+    st.write(
+        "Compare resumes against a job using job-related skill "
+        "and experience information."
+    )
+
+    st.warning(
+        "Resume ranking is assistive only. Do not use AI ranking "
+        "as the sole basis for hiring or rejection."
+    )
+
+    with st.form("resume_form"):
+        job_id = st.text_input(
+            "Job ID",
+            placeholder="Enter an existing job ID",
+        )
+
+        top_k = st.slider(
+            "Number of resumes to return",
+            min_value=1,
+            max_value=50,
+            value=10,
+        )
+
+        resume_submit = st.form_submit_button("Rank Resumes")
+
+    if resume_submit:
+        if not job_id.strip():
+            st.warning("Please enter a Job ID.")
+        else:
+            try:
+                with st.spinner("Evaluating job-related matches..."):
+                    result = rank_resumes(
+                        job_id=job_id.strip(),
+                        top_k=top_k,
+                        demo_user=demo_user,
+                    )
+
+                show_ai_warning()
+
+                if isinstance(result, list) and result:
+                    df = pd.DataFrame(result)
+
+                    preferred_columns = [
+                        "rank",
+                        "resume_id",
+                        "job_title",
+                        "final_score",
+                        "required_skill_coverage",
+                        "nice_skill_coverage",
+                        "experience_years",
+                        "matched_required_skills",
+                        "missing_required_skills",
+                        "matched_nice_skills",
+                    ]
+
+                    available_columns = [
+                        col for col in preferred_columns
+                        if col in df.columns
+                    ]
+
+                    if available_columns:
+                        st.dataframe(
+                            df[available_columns],
+                            use_container_width=True,
+                        )
+                    else:
+                        st.dataframe(df, use_container_width=True)
+
+                    with st.expander("View complete ranking response"):
+                        st.json(result)
+
+                elif result:
+                    st.json(result)
+                else:
+                    st.info("No resume results were returned.")
+
+            except APIError as e:
+                show_api_error(e)
+
+
+# =========================================================
+# TAB 5 - FORECAST
+# =========================================================
+with tab_forecast:
+    st.header("Workforce Forecast")
+    st.write("Explore forecast values returned by the CortexHR API.")
+
+    with st.form("forecast_form"):
+        metric = st.text_input(
+            "Metric",
+            placeholder="Leave empty to retrieve all available metrics",
+        )
+
+        department_id = st.text_input(
+            "Department ID",
+            placeholder="Optional",
+        )
+
+        forecast_submit = st.form_submit_button(
+            "Load Forecast"
+        )
+
+    if forecast_submit:
+        try:
+            with st.spinner("Loading forecast data..."):
+                result = get_forecasts(
+                    metric=metric.strip() or None,
+                    department_id=department_id.strip() or None,
+                    demo_user=demo_user,
+                )
+
+            show_ai_warning()
+
+            if isinstance(result, list) and result:
+                df = pd.DataFrame(result)
+
+                if "forecast_month" in df.columns:
+                    try:
+                        df["forecast_month"] = pd.to_datetime(
+                            df["forecast_month"]
+                        )
+                    except Exception:
+                        pass
+
+                st.subheader("Forecast Data")
+                st.dataframe(
+                    df,
+                    use_container_width=True,
+                )
+
+                if (
+                    "forecast_month" in df.columns
+                    and "forecast_value" in df.columns
+                ):
+                    chart_df = df.copy()
+
+                    if "metric" in chart_df.columns:
+                        chart_df["metric"] = chart_df["metric"].astype(str)
+
+                    if "department_id" in chart_df.columns:
+                        chart_df["department_id"] = (
+                            chart_df["department_id"].astype(str)
+                        )
+
+                    chart_df = chart_df.sort_values("forecast_month")
+
+                    st.subheader("Forecast Visualization")
+
+                    if "metric" in chart_df.columns:
+                        fig = px.line(
+                            chart_df,
+                            x="forecast_month",
+                            y="forecast_value",
+                            color="metric",
+                            markers=True,
+                            title="Workforce Forecast",
+                        )
+                    else:
+                        fig = px.line(
+                            chart_df,
+                            x="forecast_month",
+                            y="forecast_value",
+                            markers=True,
+                            title="Workforce Forecast",
+                        )
+
+                    st.plotly_chart(
+                        fig,
+                        use_container_width=True,
+                    )
+
+                with st.expander("Forecast Metadata"):
+                    metadata_columns = [
+                        "method",
+                        "trained_through",
+                        "model_version",
+                        "forecast_id",
+                    ]
+
+                    for col in metadata_columns:
+                        if col in df.columns:
+                            st.write(
+                                f"**{col.replace('_', ' ').title()}:**"
+                            )
+                            st.write(df[col].dropna().unique().tolist())
+
+            elif result:
+                st.json(result)
+            else:
+                st.info("No forecast data was returned.")
+
+        except APIError as e:
+            show_api_error(e)
+
+
+# ---------------------------------------------------------
+# FOOTER
+# ---------------------------------------------------------
+st.divider()
+
+st.caption(
+    "CortexHR Insights Console | AI-generated insights are for human review. "
+    "Use responsible judgment and applicable HR policies."
+)
