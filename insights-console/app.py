@@ -133,7 +133,7 @@ with st.sidebar:
 # ---------------------------------------------------------
 # TABS
 # ---------------------------------------------------------
-tab_risks, tab_anomalies, tab_assistant, tab_resume, tab_forecast, tab_fair_pay = st.tabs(
+tab_risks, tab_anomalies, tab_assistant, tab_resume, tab_forecast, tab_fair_pay, tab_monitoring = st.tabs(
     [
         "🛡️ Risks",
         "🔎 Anomalies",
@@ -141,9 +141,9 @@ tab_risks, tab_anomalies, tab_assistant, tab_resume, tab_forecast, tab_fair_pay 
         "📄 Resume Screener",
         "📈 Forecast",
         "💰 Fair Pay Recommendations",
+        "📊 Monitoring",
     ]
 )
-
 
 # =========================================================
 # TAB 1 - RISKS
@@ -846,6 +846,153 @@ with tab_fair_pay:
 
             except APIError as e:
                 show_api_error(e)
+
+
+
+# =========================================================
+# TAB 7 - MODEL DRIFT MONITORING
+# =========================================================
+with tab_monitoring:
+    st.header("Model Drift Monitoring")
+
+    st.write(
+        "Monitor changes in employee data distributions and identify "
+        "features that may require investigation."
+    )
+
+    from pathlib import Path
+    import json
+
+    monitoring_file = (
+        Path(__file__).resolve().parents[1]
+        / "reports"
+        / "day18"
+        / "monitoring_status.json"
+    )
+
+    if not monitoring_file.exists():
+        st.error(
+            "Monitoring data file not found. "
+            "Expected reports/day18/monitoring_status.json"
+        )
+    else:
+        with open(monitoring_file, "r", encoding="utf-8") as file:
+            monitoring_data = json.load(file)
+
+        features = monitoring_data.get("psi_features", [])
+
+        alert_count = sum(
+            1 for f in features if f.get("status") == "ALERT"
+        )
+        watch_count = sum(
+            1 for f in features if f.get("status") == "WATCH"
+        )
+        ok_count = sum(
+            1 for f in features if f.get("status") == "OK"
+        )
+
+        overall_status = monitoring_data.get("status", "UNKNOWN")
+
+        # Overall monitoring status
+        if overall_status == "ALERT":
+            st.error(f"Overall Monitoring Status: {overall_status}")
+        elif overall_status == "WATCH":
+            st.warning(f"Overall Monitoring Status: {overall_status}")
+        else:
+            st.success(f"Overall Monitoring Status: {overall_status}")
+
+        # Status summary
+        col1, col2, col3, col4 = st.columns(4)
+
+        col1.metric("Features Monitored", len(features))
+        col2.metric("Alerts", alert_count)
+        col3.metric("Watch", watch_count)
+        col4.metric("Healthy", ok_count)
+
+        st.divider()
+
+        # Drift explanation
+        st.subheader("What is Data Drift?")
+        st.info(
+            "Data drift occurs when the distribution of incoming employee "
+            "data changes compared with the reference data used previously. "
+            "Significant drift may affect model reliability and should be "
+            "investigated before relying on predictions."
+        )
+
+        # PSI results
+        st.subheader("Feature Drift Analysis")
+
+        if features:
+            drift_df = pd.DataFrame(features)
+
+            drift_df = drift_df.sort_values(
+                by="psi",
+                ascending=False
+            )
+
+            display_df = drift_df[
+                [
+                    "feature",
+                    "psi",
+                    "status",
+                    "reference_missing_pct",
+                    "scoring_missing_pct",
+                ]
+            ].copy()
+
+            display_df.columns = [
+                "Feature",
+                "PSI Score",
+                "Status",
+                "Reference Missing %",
+                "Scoring Missing %",
+            ]
+
+            display_df["PSI Score"] = display_df["PSI Score"].round(4)
+
+            st.dataframe(
+                display_df,
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            # Highest drift features
+            st.subheader("Highest Drift Features")
+
+            alert_features = drift_df[
+                drift_df["status"] == "ALERT"
+            ]
+
+            if not alert_features.empty:
+                for _, feature in alert_features.iterrows():
+                    st.warning(
+                        f"**{feature['feature']}** — "
+                        f"PSI: {feature['psi']:.4f}"
+                    )
+
+            # Action recommendations
+            st.subheader("Recommended Actions")
+
+            for action in monitoring_data.get(
+                "recommended_action_plan", []
+            ):
+                st.markdown(f"- {action}")
+
+        # Last monitoring check
+        checked_at = monitoring_data.get("checked_at_utc")
+
+        if checked_at:
+            st.caption(
+                f"Last monitoring check (UTC): {checked_at}"
+            )
+
+        st.caption(
+            "Drift alerts are investigation signals, not proof of model failure. "
+            "Review data quality, population changes, and model performance "
+            "before taking HR-related action."
+        )
+
 # ---------------------------------------------------------
 # FOOTER
 # ---------------------------------------------------------
