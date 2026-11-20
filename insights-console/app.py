@@ -357,10 +357,18 @@ with tab_anomalies:
 
             features_text = st.text_area(
                 "Payroll Features (JSON)",
-                value='{\n  "salary": 50000,\n  "bonus": 0\n}',
-                height=150,
-                help="Enter numeric feature values as a JSON object.",
-            )
+                 value='''{
+                "gross_vs_fixed": 1.05,
+                 "ded_ratio": 0.08,
+                 "net_ratio": 0.92,
+                 "overtime_ratio": 0.05,
+                 "variable_ratio": 0.10,
+                 "lop_ratio": 0.00
+            }''',
+                height=250,
+                help="Enter the numerical features required by the payroll anomaly model.",
+        )
+    
 
             payroll_submit = st.form_submit_button(
                 "Analyze Payroll"
