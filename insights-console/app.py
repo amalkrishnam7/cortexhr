@@ -15,6 +15,7 @@ from api_client import (
     chat_with_assistant,
     rank_resumes,
     get_forecasts,
+    recommend_pay_band,
 )
 
 # ---------------------------------------------------------
@@ -132,13 +133,14 @@ with st.sidebar:
 # ---------------------------------------------------------
 # TABS
 # ---------------------------------------------------------
-tab_risks, tab_anomalies, tab_assistant, tab_resume, tab_forecast = st.tabs(
+tab_risks, tab_anomalies, tab_assistant, tab_resume, tab_forecast, tab_fair_pay = st.tabs(
     [
         "🛡️ Risks",
         "🔎 Anomalies",
         "💬 Assistant",
         "📄 Resume Screener",
         "📈 Forecast",
+        "💰 Fair Pay Recommendations",
     ]
 )
 
@@ -672,7 +674,178 @@ with tab_forecast:
         except APIError as e:
             show_api_error(e)
 
+# =========================================================
+# TAB 6 - FAIR PAY RECOMMENDATIONS
+# =========================================================
+with tab_fair_pay:
+    st.header("Fair Pay Recommender")
+    st.write(
+        "Generate a salary recommendation based on role, experience, "
+        "skills, market information, and salary band."
+    )
 
+    show_ai_warning()
+
+    st.info(
+        "This recommendation is advisory only. HR must review the "
+        "recommendation before making any compensation decision."
+    )
+
+    with st.form("fair_pay_form"):
+        st.subheader("Employee & Role Information")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            hire_id = st.text_input("Employee / Hire ID")
+            role_id = st.text_input("Role ID")
+            job_level = st.number_input(
+                "Job Level",
+                min_value=1,
+                max_value=20,
+                value=1,
+                step=1,
+            )
+            department_id = st.text_input("Department ID")
+
+        with col2:
+            work_location = st.text_input("Work Location")
+            prior_experience_years = st.number_input(
+                "Prior Experience (Years)",
+                min_value=0.0,
+                value=1.0,
+                step=0.5,
+            )
+            skills_count = st.number_input(
+                "Skills Count",
+                min_value=0,
+                value=5,
+                step=1,
+            )
+            market_index = st.number_input(
+                "Market Index",
+                min_value=0.0,
+                value=1.0,
+                step=0.1,
+            )
+
+        st.subheader("2026 Salary Band (₹ per year)")
+
+        col3, col4, col5 = st.columns(3)
+
+        with col3:
+            band_min_2026 = st.number_input(
+                "Band Minimum (₹)",
+                min_value=1.0,
+                value=300000.0,
+                step=10000.0,
+            )
+
+        with col4:
+            band_mid_2026 = st.number_input(
+                "Band Midpoint (₹)",
+                min_value=1.0,
+                value=500000.0,
+                step=10000.0,
+            )
+
+        with col5:
+            band_max_2026 = st.number_input(
+                "Band Maximum (₹)",
+                min_value=1.0,
+                value=700000.0,
+                step=10000.0,
+            )
+
+        pay_submit = st.form_submit_button(
+            "Generate Fair Pay Recommendation",
+            use_container_width=True,
+        )
+
+    if pay_submit:
+        if not hire_id.strip() or not role_id.strip() or not department_id.strip() or not work_location.strip():
+            st.error(
+                "Please fill in Employee/Hire ID, Role ID, "
+                "Department ID, and Work Location."
+            )
+
+        elif not (
+            band_min_2026 <= band_mid_2026 <= band_max_2026
+        ):
+            st.error(
+                "Salary bands must satisfy: Minimum ≤ Midpoint ≤ Maximum."
+            )
+
+        else:
+            payload = {
+                "hire_id": hire_id.strip(),
+                "role_id": role_id.strip(),
+                "job_level": int(job_level),
+                "band_min_2026": float(band_min_2026),
+                "band_mid_2026": float(band_mid_2026),
+                "band_max_2026": float(band_max_2026),
+                "prior_experience_years": float(
+                    prior_experience_years
+                ),
+                "skills_count": int(skills_count),
+                "market_index": float(market_index),
+                "work_location": work_location.strip(),
+                "department_id": department_id.strip(),
+            }
+
+            try:
+                with st.spinner("Generating salary recommendation..."):
+                    result = recommend_pay_band(
+                        payload,
+                        demo_user=demo_user,
+                    )
+
+                st.success("Fair Pay Recommendation Generated")
+
+                st.subheader("Recommendation Results")
+
+                col1, col2, col3 = st.columns(3)
+
+                with col1:
+                    st.metric(
+                        "Recommended Minimum",
+                        f"₹{result['recommended_low']:,.0f}",
+                    )
+
+                with col2:
+                    st.metric(
+                        "Recommended Salary",
+                        f"₹{result['recommended_mid']:,.0f}",
+                    )
+
+                with col3:
+                    st.metric(
+                        "Recommended Maximum",
+                        f"₹{result['recommended_high']:,.0f}",
+                    )
+
+                st.write(
+                    "**Raw Model Prediction:** "
+                    f"₹{result['raw_model_prediction']:,.2f}"
+                )
+
+                st.write(
+                    "**Model Version:** "
+                    f"{result['model_version']}"
+                )
+
+                if result.get("review_required"):
+                    st.warning(
+                        "Human review is required before any salary decision."
+                    )
+
+                st.info(result.get("note", ""))
+
+                with st.expander("View submitted employee information"):
+                    st.json(payload)
+
+            except APIError as e:
+                show_api_error(e)
 # ---------------------------------------------------------
 # FOOTER
 # ---------------------------------------------------------
