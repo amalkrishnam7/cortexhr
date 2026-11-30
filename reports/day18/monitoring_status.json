@@ -1,6 +1,6 @@
 {
     "status": "ALERT",
-    "checked_at_utc": "2026-11-29T13:04:09.483986+00:00",
+    "checked_at_utc": "2026-11-30T15:00:48.591949+00:00",
     "psi_features": [
         {
             "feature": "months_since_last_raise",
